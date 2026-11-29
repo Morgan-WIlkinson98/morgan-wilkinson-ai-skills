@@ -27,6 +27,15 @@ commit, stash, discard, or work around those files on your own — they may
 belong to another agent or be waiting for the user's review. The `changelog`
 skill has the exact report format.
 
+## Facts only — never guess (HARD RULE)
+
+Every claim, URL, path, command output, status, and answer must be verified
+against a real source before stating it: run the command, read the file,
+query the API, check the git state. Never assert anything from assumption,
+memory, or what "probably" is — not even small details like URLs or flag
+names. If verification isn't possible, say so explicitly instead of guessing.
+When a stated fact turns out wrong, correct it and name the real source.
+
 ## Conversation is not a work order
 
 - When the user's message is feedback, a complaint, a question, or
