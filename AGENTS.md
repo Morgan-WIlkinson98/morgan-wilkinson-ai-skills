@@ -72,12 +72,15 @@ Feature branches ship to `main` through a PR. `dev` is a testing branch only.
 - Start every piece of work with the pre-flight checks above.
 - Create a GitHub issue for the work, then a feature branch from the latest
   `main`: `feature/<short-description-or-issue>`. Never branch from `dev`.
-- **`dev` is for testing.** To test a feature, merge it into `dev` without a
-  PR after approval:
+- **`dev` is for testing.** When a feature branch is finished — committed,
+  verified, Pending changelog entry in place — merge it into `dev` without a
+  PR and without asking:
   `git switch dev && git pull --ff-only && git merge --no-ff feature/<name>`,
-  then push `dev`. If the repo has no `dev`, create it with
-  `git branch --no-track dev origin/main` and push it with
-  `git push -u origin dev` (requires approval).
+  then `git push origin dev`. Pushing `dev` is ungated — it is a pipeline
+  step, not a shipping decision — so always push it explicitly as
+  `git push origin dev` and report the merge instead of asking for it. If the
+  repo has no `dev`, create it with `git branch --no-track dev origin/main`
+  and push it with `git push -u origin dev`.
 - `dev` is never merged into `main`, and nothing branches from it. Never
   reset, rebuild, or force-push `dev` unless the user explicitly tells you to.
 - **Shipping to `main`**, either path (the `changelog` skill, section 6):
@@ -139,8 +142,9 @@ replies with a clear positive affirmation. No magic words are required —
 
 Approval-gated actions:
 
-- Pushing any branch (`git push`) and opening a PR — including pushing `dev`
-  after merging a feature branch into it for testing.
+- Pushing any branch (`git push`) and opening a PR — except pushing `dev`,
+  which is an automatic pipeline step (see "Branching & issues" and the
+  post-merge checklist).
 - Merging any PR or committing to `main` — the user merges manually unless
   they explicitly tell you to merge a specific PR.
 - Committing anything containing personal or sanitized sensitive data.
@@ -151,9 +155,10 @@ Approval-gated actions:
 This plugin's `hooks.json` also blocks `git push`, `gh pr create`,
 `gh pr merge`, and the GitHub MCP PR/push tools unless the user's current
 message is a clear affirmative ("yes", "go ahead", "push it", "approved",
-…). The hook is a backstop — the rules above still apply when it is not
-loaded. If the hook blocks an action, stop and ask; never rephrase the
-command to get around it.
+…). Pushes whose only ref is `dev` are exempt — feature-test merges and the
+post-merge pipeline are automatic. The hook is a backstop — the rules above
+still apply when it is not loaded. If the hook blocks an action, stop and
+ask; never rephrase the command to get around it.
 
 ## Changelog
 
@@ -170,14 +175,18 @@ the `changelog` skill for the templates and exact procedures.
 
 ## Merging — post-merge checklist
 
-- After any merge to `main` — or any change to the deployment pipeline,
-  secrets, or infra — run that repo's `docs/DEPLOYMENT-CHECKLIST.md`. A green
-  merge only proves CI ran; the checklist proves the system still works.
-- After a PR is merged to `main`, sync `dev`: merge the shipped branch
-  (feature or release) into `dev`, then merge `main` into `dev`, and push
-  `dev` after approval (the `changelog` skill, section 6). Merging only
-  `main` leaves shipped changelog entries on `dev` as Pending, because `main`
-  takes squash merges.
+- After a PR is merged to `main`, run the whole post-merge pipeline in the
+  same turn, without asking again — the merge approval covers it, and when
+  the user merges the PR themselves, their report of the merge does. Merge
+  the shipped branch (feature or release) into `dev`, merge `main` into
+  `dev`, `git push origin dev`, delete the shipped branch and its worktree,
+  then run that repo's `docs/DEPLOYMENT-CHECKLIST.md` and report the results
+  (the `changelog` skill, section 6, has the exact sync commands). Both merges
+  are required: `main` takes squash merges, so merging only `main` leaves
+  shipped changelog entries on `dev` as Pending.
+- Also run `docs/DEPLOYMENT-CHECKLIST.md` after any change to the deployment
+  pipeline, secrets, or infra. A green merge only proves CI ran; the
+  checklist proves the system still works.
 
 ## Deployment checklist
 

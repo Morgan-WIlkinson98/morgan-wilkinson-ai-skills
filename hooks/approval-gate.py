@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Blocks pushes, PR creation, and PR merges unless the user's current message
 # gives a clear positive affirmation ("yes", "go ahead", "push it", "approved").
+# A push whose only ref is `dev` is exempt — dev pushes are automatic pipeline
+# steps (feature-test merges, post-merge syncs), not shipping decisions.
 #   UserPromptSubmit: records whether the current prompt approves.
 #   PreToolUse:       blocks gated actions when the current prompt did not approve.
 import json
@@ -76,12 +78,28 @@ def state_path(session_id):
     return STATE_DIR / f"{safe_session_id}.json"
 
 
+def pushes_only_dev(command):
+    # Exempt only a standalone `git push` of exactly one ref that is `dev`.
+    # Anything else — other refs, deletes, force, --all/--tags/--mirror,
+    # flags taking values, or another command chained after it — stays gated.
+    m = re.search(r"\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*push\b(.*)", command, re.ASCII | re.DOTALL)
+    if not m:
+        return False
+    rest = m.group(1)
+    if re.search(r"[\n&|;]|--delete\b|--force|--all\b|--tags\b|--mirror\b|(^|\s)-\w*[fd]\b", rest, re.ASCII):
+        return False
+    positional = [t for t in rest.split() if not t.startswith("-")]
+    return len(positional) == 2 and positional[1] in ("dev", "dev:dev", "HEAD:dev")
+
+
 def gated_action(tool_name="", tool_input=None):
     tool_input = tool_input or {}
     if tool_name == "exec":
         command = tool_input.get("command") or ""
         for pattern, label in GATED_COMMANDS:
             if pattern.search(command):
+                if label == "git push" and pushes_only_dev(command):
+                    return None
                 return label
         return None
 
