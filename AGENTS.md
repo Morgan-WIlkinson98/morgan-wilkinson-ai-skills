@@ -83,11 +83,15 @@ Feature branches ship to `main` through a PR. `dev` is a testing branch only.
   and push it with `git push -u origin dev`.
 - `dev` is never merged into `main`, and nothing branches from it. Never
   reset, rebuild, or force-push `dev` unless the user explicitly tells you to.
-- **Shipping to `main`**, either path (the `changelog` skill, section 6):
-  - **Single feature:** PR from the feature branch to `main`.
-  - **Several features together:** cut `release/<yyyy-mm-dd>` from `main`,
-    merge in the feature branches the user chooses, and PR the release
-    branch to `main`.
+- **Shipping to `main` is automatic too.** Once a feature branch is merged
+  into `dev`, ship it in the same turn (the `changelog` skill, section 6):
+  compile the changelog on the feature branch, push the branch, and open the
+  PR to `main` — all without asking. Pushing feature/release branches and
+  opening PRs are pipeline steps, not shipping decisions; merging the PR to
+  `main` is the user's step.
+  - **Several features together:** when the user wants one PR carrying
+    several features, cut `release/<yyyy-mm-dd>` from `main`, merge in the
+    feature branches they choose, and PR the release branch to `main`.
 - Never commit directly to `main` or `dev`. `main` changes only through a PR
   the user merges (or tells you to merge). `dev` changes only by merging
   feature branches into it for testing, and by the post-merge sync below.
@@ -97,9 +101,10 @@ Feature branches ship to `main` through a PR. `dev` is a testing branch only.
 PRs go from a feature branch or a release branch to `main`. Never open a PR
 into `dev`.
 
-Pushing a branch and opening a PR both require explicit approval (see
-"Explicit approval"). Summarize what will be pushed and what the PR will
-contain, then ask.
+Pushing feature/release branches and opening PRs are automatic pipeline
+steps — do them without asking once the work is done, and report the PR
+link. Only merging the PR to `main` requires explicit approval (see
+"Explicit approval").
 
 Test thoroughly — including on `dev` when the repo deploys it — before
 opening a PR. Every PR gets a description that is genuinely useful to a
@@ -142,23 +147,25 @@ replies with a clear positive affirmation. No magic words are required —
 
 Approval-gated actions:
 
-- Pushing any branch (`git push`) and opening a PR — except pushing `dev`,
-  which is an automatic pipeline step (see "Branching & issues" and the
-  post-merge checklist).
-- Merging any PR or committing to `main` — the user merges manually unless
-  they explicitly tell you to merge a specific PR.
+- Getting code onto `main`: merging any PR to `main`, pushing to `main`, or
+  writing files to `main` through the GitHub MCP tools — the user merges
+  manually unless they explicitly tell you to merge a specific PR.
 - Committing anything containing personal or sanitized sensitive data.
 - Irreversible or externally visible actions: creating or publishing repos,
-  deleting data, force-pushing, sending external messages, API calls with
-  real-world side effects.
+  deleting data (including remote branches), force-pushing, publishing tags
+  or releases, sending external messages, API calls with real-world side
+  effects.
 
-This plugin's `hooks.json` also blocks `git push`, `gh pr create`,
-`gh pr merge`, and the GitHub MCP PR/push tools unless the user's current
-message is a clear affirmative ("yes", "go ahead", "push it", "approved",
-…). Pushes whose only ref is `dev` are exempt — feature-test merges and the
-post-merge pipeline are automatic. The hook is a backstop — the rules above
-still apply when it is not loaded. If the hook blocks an action, stop and
-ask; never rephrase the command to get around it.
+This plugin's `hooks.json` blocks the git/GitHub side of those gates as a
+backstop: `gh pr merge`, `git push` forms that write or delete remote state
+beyond routine branch pushes (refspecs targeting `main`, remote deletes,
+force, `--all`/`--mirror`/`--tags`), and the GitHub MCP merge and
+file-write-to-`main` tools — unless the user's current message is a clear
+affirmative ("yes", "go ahead", "push it", "approved", …). Routine pushes of
+feature/release/`dev` branches and `gh pr create` are ungated pipeline
+steps. The hook is a backstop — the rules above still apply when it is not
+loaded. If the hook blocks an action, stop and ask; never rephrase the
+command to get around it.
 
 ## Changelog
 
