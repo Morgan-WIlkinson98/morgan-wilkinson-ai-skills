@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Change
 - **Issue:** [#20](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/20)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#21](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/21) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/21/files)
 
 **What changed:** Merging a finished feature into `dev` and pushing it no longer requires approval, and the whole post-merge pipeline — syncing `dev`, deleting the shipped branch and worktree, running `docs/DEPLOYMENT-CHECKLIST.md` — now runs automatically once a PR to `main` is approved or the user reports they merged it. The approval-gate hook exempts `git push` commands whose only ref is `dev`; pushes of other branches, PR creation, and merges to `main` still need a clear same-turn affirmative.
 
@@ -45,7 +45,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#14](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/14)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/15) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/15/files)
+- **Pull request:** [#21](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/15) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/15/files)
 
 **What changed:** The gate's BLOCKER regex no longer treats `do that`, `do this`, or `do the <thing>` as status questions. Only the real question forms (`do you`, `do they`) still void approval. A reply like "yes thats good go ahead and do that" now counts as approval instead of being rejected.
 
