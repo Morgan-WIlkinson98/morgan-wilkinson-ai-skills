@@ -123,7 +123,7 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 
 **After the PR is merged — sync `dev`**
 
-1. Merge the shipped branch into `dev`, then merge `main` into `dev`, then push `dev` after approval:
+1. Merge the shipped branch into `dev`, then merge `main` into `dev`, then `git push origin dev` — all in the same turn as the merge, without asking again (AGENTS.md, "Merging — post-merge checklist"):
    ```
    git fetch --all --prune && git switch dev && git pull --ff-only
    git merge --no-ff <feature/name | release/yyyy-mm-dd> -m "Merge <branch> into dev"
@@ -134,6 +134,6 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 2. Verify before pushing:
    - `git diff origin/main dev -- CHANGELOG.md` is empty.
    - The only files left in `dev`'s `changelog/unreleased/` belong to features still being tested.
-3. Ask before deleting the shipped branch.
+3. Delete the shipped branch and its worktree — GitHub removes the remote on merge, and local cleanup is part of the pipeline. Then run the repo's `docs/DEPLOYMENT-CHECKLIST.md` if it has one.
 
 Never push to `main` directly, merge `dev` into `main`, or bypass branch protection.
