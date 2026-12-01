@@ -102,7 +102,7 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 
 ## 6. Ship to `main` and sync `dev`
 
-`dev` is a testing branch: features are merged into it to be tested, it is never merged into `main`, nothing branches from it, and it is never reset unless the user says so. Shipping happens from the feature branch itself, or from a release branch when several features go together. Run when the user asks to ship.
+`dev` is a testing branch: features are merged into it to be tested, it is never merged into `main`, nothing branches from it, and it is never reset unless the user says so. Shipping happens from the feature branch itself, or from a release branch when several features go together. For a single feature, run automatically once the feature branch is finished and merged into `dev`; for a release, run when the user asks to ship several features together.
 
 **Choose the branch to ship**
 
@@ -117,9 +117,9 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 4. Process the entry files on this branch in ascending file-name order. Insert each one at the top of the current year section in the compiled format, so the newest entry ends up first, with `<n>` as the placeholder PR number.
 5. Delete each compiled entry file; keep `changelog/unreleased/.gitkeep`.
 6. Commit: `docs(changelog): compile <feature-name | release yyyy-mm-dd>`.
-7. Show the user the compiled diff (and, for a release, the list of features it carries), then ask for explicit approval before pushing and opening the PR to `main`. The description follows the PR rules in AGENTS.md; a release PR lists every entry with its issue.
+7. Push the branch and open the PR to `main` — no approval needed; branch pushes and PR creation are pipeline steps (AGENTS.md, "Pull requests"). Show the user the compiled diff (and, for a release, the list of features it carries) and report the PR link. The description follows the PR rules in AGENTS.md; a release PR lists every entry with its issue.
 8. After the PR is opened, replace the placeholder PR number in the compiled links in a follow-up commit on the same branch.
-9. The user merges the PR (or explicitly tells you to). If another PR to `main` merged first, `CHANGELOG.md` will conflict: merge `origin/main` into the branch, keep both entries with the newest first, and push after approval.
+9. The user merges the PR (or explicitly tells you to). If another PR to `main` merged first, `CHANGELOG.md` will conflict: merge `origin/main` into the branch, keep both entries with the newest first, and push.
 
 **After the PR is merged — sync `dev`**
 

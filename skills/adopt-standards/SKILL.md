@@ -10,7 +10,7 @@ allowed-tools:
   - exec
 ---
 
-Migrates one repo to the workflow in AGENTS.md: feature branches from `main`, tested on `dev`, shipped to `main` by a PR from the feature branch (or from a `release/<yyyy-mm-dd>` branch carrying several features), with the changelog from the `changelog` skill. All edits happen locally on `feature/adopt-standards`; every push, merge into `dev`, PR action, and branch deletion waits for explicit approval.
+Migrates one repo to the workflow in AGENTS.md: feature branches from `main`, tested on `dev`, shipped to `main` by a PR from the feature branch (or from a `release/<yyyy-mm-dd>` branch carrying several features), with the changelog from the `changelog` skill. All edits happen locally on `feature/adopt-standards`; pushes, the merge into `dev`, and opening the PR run automatically — branch deletions, repo transfers, and merging to `main` wait for explicit approval.
 
 ## 1. Pre-flight and eligibility
 
@@ -44,10 +44,11 @@ Collect and show the user:
 
 ## 4. Approval request
 
-Present one list and wait for a clear affirmative reply:
+Pushes, the merge into `dev`, and opening the PR are pipeline steps — no approval needed. Present one list of the remaining choices and gated actions, and wait for a clear affirmative reply:
 
-- Push `dev` (if new). Merge `feature/adopt-standards` into `dev` and push `dev`, if the user wants it tested there first.
-- Push `feature/adopt-standards`, compile its entry (`changelog` skill, section 6), and open its PR to `main`.
+- Merge `feature/adopt-standards` into `dev` and push `dev`, if the user wants it tested there first.
 - For each in-flight branch: add a Pending entry on the branch, or leave it for the user. Existing open PRs to `main` stay open.
 - Delete merged branches (local, and remote where they still exist).
 - Transfer to `Morgan-WIlkinson98`, or update the local remote URL (personal-account repos only).
+
+After the reply, run the approved items, then push `feature/adopt-standards`, compile its entry (`changelog` skill, section 6), and open its PR to `main`.

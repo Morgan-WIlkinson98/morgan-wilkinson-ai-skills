@@ -23,4 +23,4 @@ Merging to `main` is the release: new sessions load the plugin at the latest com
    - `python3 --version` succeeds in the session shell.
    - `devin plugins info morgan-wilkinson-skills` lists the `adopt-standards`, `changelog`, and `ui-ux` skills, the `coding-behavior` rule, and the hooks.
    - `/hooks` shows the `UserPromptSubmit` and `PreToolUse` approval-gate hooks.
-   - Asking the agent to run `git push --dry-run` without an affirmative reply in the same message is blocked by the approval gate.
+   - Asking the agent to run `git push origin main --dry-run` without an affirmative reply in the same message is blocked by the approval gate, while `git push origin <feature-branch> --dry-run` goes through unblocked.

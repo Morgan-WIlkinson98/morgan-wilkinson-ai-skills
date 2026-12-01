@@ -42,6 +42,21 @@ def exec_hook(prompt_id, command):
     )
 
 
+def mcp_hook(prompt_id, tool_name, arguments=None):
+    tool_input = {"server_name": "github-mcp-server", "tool_name": tool_name}
+    if arguments is not None:
+        tool_input["arguments"] = arguments
+    return run(
+        {
+            "hook_event_name": "PreToolUse",
+            "session_id": "s1",
+            "prompt_id": prompt_id,
+            "tool_name": "mcp_call_tool",
+            "tool_input": tool_input,
+        }
+    )
+
+
 def expect(name, actual, expected):
     global failures
     if actual == expected:
@@ -53,60 +68,68 @@ def expect(name, actual, expected):
 
 try:
     expect("prompt without approval is recorded", prompt("p1", "interesting, tell me more"), 0)
-    expect("git push blocked without approval", exec_hook("p1", "git push -u origin feature/x"), 2)
-    expect("git push with nonbreaking space blocked", exec_hook("p1", "git\u00a0push"), 2)
-    expect("git -C <dir> push blocked", exec_hook("p1", "git -C /repo push"), 2)
-    expect("chained git push blocked", exec_hook("p1", "git add . && git commit -m x && git push"), 2)
-    # Pushes of only `dev` are exempt — automatic pipeline steps.
-    expect("git push origin dev exempt", exec_hook("p1", "git push origin dev"), 0)
-    expect("git push -u origin dev exempt", exec_hook("p1", "git push -u origin dev"), 0)
-    expect("git push origin dev:dev exempt", exec_hook("p1", "git push origin dev:dev"), 0)
-    expect("git push origin HEAD:dev exempt", exec_hook("p1", "git push origin HEAD:dev"), 0)
-    expect("git -C <dir> push origin dev exempt", exec_hook("p1", "git -C /repo push origin dev"), 0)
-    # Lookalikes stay gated.
-    expect("bare git push blocked", exec_hook("p1", "git push"), 2)
+
+    # Routine pushes are ungated pipeline steps.
+    expect("bare git push allowed", exec_hook("p1", "git push"), 0)
+    expect("git push -u origin feature/x allowed", exec_hook("p1", "git push -u origin feature/x"), 0)
+    expect("git push origin dev allowed", exec_hook("p1", "git push origin dev"), 0)
+    expect("git push origin dev:dev allowed", exec_hook("p1", "git push origin dev:dev"), 0)
+    expect("git push origin HEAD:dev allowed", exec_hook("p1", "git push origin HEAD:dev"), 0)
+    expect("git push origin HEAD:feature allowed", exec_hook("p1", "git push origin HEAD:feature/x"), 0)
+    expect("git push local main to remote feature allowed", exec_hook("p1", "git push origin main:feature/x"), 0)
+    expect("git -C <dir> push origin feature allowed", exec_hook("p1", "git -C /repo push origin feature/x"), 0)
+    expect("git push -o option origin feature allowed", exec_hook("p1", "git push -o ci.skip origin feature/x"), 0)
+    expect("chained commit and bare push allowed", exec_hook("p1", "git add . && git commit -m x && git push"), 0)
+    expect("two routine pushes allowed", exec_hook("p1", "git push origin dev && git push origin feature/x"), 0)
+    expect("ungated commands allowed", exec_hook("p1", 'git status && git commit -m "push docs"'), 0)
+
+    # PR creation and reads are ungated; only merges gate.
+    expect("gh pr create allowed", exec_hook("p1", "gh pr create --title t --body b"), 0)
+    expect("gh pr view allowed", exec_hook("p1", "gh pr view 3"), 0)
+    expect("gh pr merge blocked", exec_hook("p1", "gh pr merge 3 --squash"), 2)
+
+    # Pushes that write main gate — the merge-to-main approval.
     expect("git push origin main blocked", exec_hook("p1", "git push origin main"), 2)
+    expect("git push -u origin main blocked", exec_hook("p1", "git push -u origin main"), 2)
     expect("git push origin dev main blocked", exec_hook("p1", "git push origin dev main"), 2)
     expect("git push origin dev:main blocked", exec_hook("p1", "git push origin dev:main"), 2)
+    expect("git push origin HEAD:main blocked", exec_hook("p1", "git push origin HEAD:main"), 2)
+    expect("git push origin main:main blocked", exec_hook("p1", "git push origin main:main"), 2)
+    expect("bare HEAD push blocked", exec_hook("p1", "git push origin HEAD"), 2)
+    expect("git -C <dir> push origin main blocked", exec_hook("p1", "git -C /repo push origin main"), 2)
+    expect("dev push chained to main push blocked", exec_hook("p1", "git push origin dev && git push origin main"), 2)
+    expect("dev push after main push blocked", exec_hook("p1", "git push origin main && git push origin dev"), 2)
+    expect("dev push piped to main push blocked", exec_hook("p1", "git push origin dev | git push origin main"), 2)
+    expect("multiline dev+main push blocked", exec_hook("p1", "git push origin dev\ngit push origin main"), 2)
+
+    # Remote deletes, force, and multi-ref publishes gate as
+    # irreversible/externally visible actions.
     expect("remote delete of dev blocked", exec_hook("p1", "git push origin :dev"), 2)
     expect("--delete of dev blocked", exec_hook("p1", "git push origin --delete dev"), 2)
+    expect("-d delete blocked", exec_hook("p1", "git push -d origin feature/x"), 2)
     expect("forced dev push blocked", exec_hook("p1", "git push -f origin dev"), 2)
-    expect("force-with-lease dev push blocked", exec_hook("p1", "git push --force-with-lease origin dev"), 2)
+    expect("-fd bundle blocked", exec_hook("p1", "git push -fd origin dev"), 2)
+    expect("force-with-lease push blocked", exec_hook("p1", "git push --force-with-lease origin dev"), 2)
+    expect("forced refspec blocked", exec_hook("p1", "git push origin +feature/x"), 2)
     expect("--all push blocked", exec_hook("p1", "git push --all origin"), 2)
-    expect("dev push chained to main push blocked", exec_hook("p1", "git push origin dev && git push origin main"), 2)
-    expect("dev push before main push blocked", exec_hook("p1", "git push origin main && git push origin dev"), 2)
-    expect("dev push piped blocked", exec_hook("p1", "git push origin dev | cat"), 2)
-    expect("multiline dev+main push blocked", exec_hook("p1", "git push origin dev\ngit push origin main"), 2)
-    expect("gh pr create blocked", exec_hook("p1", "gh pr create --title t --body b"), 2)
-    expect("gh pr merge blocked", exec_hook("p1", "gh pr merge 3 --squash"), 2)
-    expect("ungated commands allowed", exec_hook("p1", 'git status && git commit -m "push docs"'), 0)
-    expect("gh pr view allowed", exec_hook("p1", "gh pr view 3"), 0)
-    expect(
-        "MCP create_pull_request blocked",
-        run(
-            {
-                "hook_event_name": "PreToolUse",
-                "session_id": "s1",
-                "prompt_id": "p1",
-                "tool_name": "mcp_call_tool",
-                "tool_input": {"server_name": "github-mcp-server", "tool_name": "create_pull_request"},
-            }
-        ),
-        2,
-    )
-    expect(
-        "MCP read tools allowed",
-        run(
-            {
-                "hook_event_name": "PreToolUse",
-                "session_id": "s1",
-                "prompt_id": "p1",
-                "tool_name": "mcp_call_tool",
-                "tool_input": {"server_name": "github-mcp-server", "tool_name": "get_pull_request"},
-            }
-        ),
-        0,
-    )
+    expect("--mirror push blocked", exec_hook("p1", "git push --mirror origin"), 2)
+    expect("--tags push blocked", exec_hook("p1", "git push --tags origin"), 2)
+    expect("tag keyword push blocked", exec_hook("p1", "git push origin tag v1"), 2)
+    expect("refs/tags push blocked", exec_hook("p1", "git push origin refs/tags/v1"), 2)
+    expect("wildcard refspec push blocked", exec_hook("p1", "git push origin 'refs/*:refs/*'"), 2)
+    expect("empty dst refspec blocked", exec_hook("p1", "git push origin feature/x:"), 2)
+
+    # MCP: merges and main-bound file writes gate; PR creation and
+    # feature-branch writes do not.
+    expect("MCP merge_pull_request blocked", mcp_hook("p1", "merge_pull_request", {"pullNumber": 3}), 2)
+    expect("MCP push_files to main blocked", mcp_hook("p1", "push_files", {"branch": "main"}), 2)
+    expect("MCP push_files to master blocked", mcp_hook("p1", "push_files", {"branch": "master"}), 2)
+    expect("MCP create_or_update_file default branch blocked", mcp_hook("p1", "create_or_update_file"), 2)
+    expect("MCP create_or_update_file main blocked", mcp_hook("p1", "create_or_update_file", {"branch": "main"}), 2)
+    expect("MCP push_files to feature allowed", mcp_hook("p1", "push_files", {"branch": "feature/x"}), 0)
+    expect("MCP create_or_update_file dev allowed", mcp_hook("p1", "create_or_update_file", {"branch": "dev"}), 0)
+    expect("MCP create_pull_request allowed", mcp_hook("p1", "create_pull_request"), 0)
+    expect("MCP read tools allowed", mcp_hook("p1", "get_pull_request"), 0)
 
     # Affirmatives that count as approval in the same turn.
     for prompt_id, text in [
@@ -130,10 +153,10 @@ try:
         ("a18", "push it up"),
         ("a19", "can you merge into main"),
         ("a20", "will you merge it"),
-        ("a21", "merge\u00a0into\u00a0main"),
+        ("a21", "merge into main"),
     ]:
         prompt(prompt_id, text)
-        expect(f'"{text}" allows push', exec_hook(prompt_id, "git push"), 0)
+        expect(f'"{text}" allows main push', exec_hook(prompt_id, "git push origin main"), 0)
 
     # Replies that still do not count.
     for prompt_id, text in [
@@ -153,15 +176,15 @@ try:
         ("n14", "the push failed, do not retry"),
     ]:
         prompt(prompt_id, text)
-        expect(f'"{text}" does not allow push', exec_hook(prompt_id, "git push"), 2)
+        expect(f'"{text}" does not allow main push', exec_hook(prompt_id, "git push origin main"), 2)
 
     prompt("w1", 'please repeat "go\nahead" exactly')
-    expect("line-wrapped quoted affirmation does not allow push", exec_hook("w1", "git push"), 2)
+    expect("line-wrapped quoted affirmation does not allow main push", exec_hook("w1", "git push origin main"), 2)
     prompt("w2", "yes, push it because this is\nthe right approach")
-    expect("line-wrapped prose does not void approval", exec_hook("w2", "git push"), 0)
+    expect("line-wrapped prose does not void approval", exec_hook("w2", "git push origin main"), 0)
 
     prompt("x1", "yes")
-    expect("approval does not carry to the next turn", exec_hook("x2", "git push"), 2)
+    expect("approval does not carry to the next turn", exec_hook("x2", "git push origin main"), 2)
     prompt("x3", "yes")
     expect(
         "approval in another session does not count",
@@ -171,7 +194,7 @@ try:
                 "session_id": "s2",
                 "prompt_id": "x3",
                 "tool_name": "exec",
-                "tool_input": {"command": "git push"},
+                "tool_input": {"command": "git push origin main"},
             }
         ),
         2,
@@ -183,10 +206,22 @@ try:
                 "hook_event_name": "PreToolUse",
                 "session_id": "s1",
                 "tool_name": "exec",
-                "tool_input": {"command": "git push"},
+                "tool_input": {"command": "git push origin main"},
             }
         ),
         2,
+    )
+    expect(
+        "missing prompt_id still allows routine push",
+        run(
+            {
+                "hook_event_name": "PreToolUse",
+                "session_id": "s1",
+                "tool_name": "exec",
+                "tool_input": {"command": "git push origin feature/x"},
+            }
+        ),
+        0,
     )
     expect(
         "malformed payload errors without blocking",
