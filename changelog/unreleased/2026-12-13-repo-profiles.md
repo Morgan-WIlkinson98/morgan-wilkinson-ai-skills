@@ -14,7 +14,10 @@ directory, plus six rules promoted from identical copies across the
 repos: the package vetting checklist + build-vs-install approval, data
 safety for deletes, documentation sync in the same PR, never stealing
 focus on the user's machine, and literal scoping of merge/deploy
-instructions. Repos keep only a short pointer file.
+instructions. `rules/issue-template.md` adds a standard GitHub issue
+template (origin, problem, proposed plan, acceptance criteria)
+referenced from the Branching & issues section. Repos keep only a short
+pointer file.
 
 ## Why
 Repo rule files duplicated the global ruleset and had silently drifted

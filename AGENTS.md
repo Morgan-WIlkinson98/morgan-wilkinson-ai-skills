@@ -106,6 +106,7 @@ Feature branches ship to `main` through a PR. `dev` is a testing branch only.
 - Start every piece of work with the pre-flight checks above.
 - Create a GitHub issue for the work, then a feature branch from the latest
   `main`: `feature/<short-description-or-issue>`. Never branch from `dev`.
+  Write the issue body with the template in `rules/issue-template.md`.
 - **`dev` is for testing.** When a feature branch is finished — committed,
   verified, Pending changelog entry in place — merge it into `dev` without a
   PR and without asking:
