@@ -58,6 +58,12 @@ When a stated fact turns out wrong, correct it and name the real source.
   with `meta.api_key`, HTTP API calls) over interactive commands.
 - If a browser step is genuinely required, print the URL and ask the user
   to open it themselves.
+- Scheduled tasks, daemons, and any recurring/background job must run
+  headless — never as `cmd /c <script>` or a bare console `.exe`, which
+  flashes a window and grabs focus every time it fires. Wrap console
+  entry points in a hidden launcher (`wscript` + `Run …, 0`, PowerShell
+  `-WindowStyle Hidden`, `--headless` flags) or run them detached; verify
+  after setup that a scheduled firing produces no visible window.
 
 ## Sensitive data — sanitize and ask
 
