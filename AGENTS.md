@@ -51,6 +51,15 @@ When a stated fact turns out wrong, correct it and name the real source.
 
 ## The user's machine — never steal focus
 
+- **Windows are hidden by default.** Anything an agent runs or leaves
+  behind — commands, scripts, scheduled tasks, daemons, services,
+  installers, dev/test runners — must not surface a console, terminal, or
+  app window. The only windows allowed to appear are UI the user asked to
+  see or needs to interact with. Everything else runs hidden or headless:
+  `--headless` flags, hidden launchers (`wscript` + `Run …, 0`,
+  PowerShell `-WindowStyle Hidden`), detached processes — never a bare
+  `cmd /c` or console `.exe`, which flashes a window and grabs focus
+  every time it fires.
 - Do not run commands that open browser windows or GUI apps: no `open`, no
   `osascript … activate`, no auth/login flows that pop Chrome. Several CLI
   subcommands (e.g. `devin auth login`) open a login page when credentials
@@ -58,12 +67,8 @@ When a stated fact turns out wrong, correct it and name the real source.
   with `meta.api_key`, HTTP API calls) over interactive commands.
 - If a browser step is genuinely required, print the URL and ask the user
   to open it themselves.
-- Scheduled tasks, daemons, and any recurring/background job must run
-  headless — never as `cmd /c <script>` or a bare console `.exe`, which
-  flashes a window and grabs focus every time it fires. Wrap console
-  entry points in a hidden launcher (`wscript` + `Run …, 0`, PowerShell
-  `-WindowStyle Hidden`, `--headless` flags) or run them detached; verify
-  after setup that a scheduled firing produces no visible window.
+- After setting up a scheduled task, service, or recurring job, verify
+  that a real firing produces no visible window.
 
 ## Sensitive data — sanitize and ask
 
