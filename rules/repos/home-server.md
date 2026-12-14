@@ -9,17 +9,6 @@ Repo-specific operational context moved here from the repo's former
 AGENTS.md and `.devin/rules/REPOSITORY_RULES.md` (both removed).
 Docker-based home automation server with nginx reverse proxy.
 
-## Agent operating rules
-
-- **Never steal focus on the user's machine** — do not run commands that
-  open browser windows or GUI apps: no `devin auth login`, no `open`,
-  no `osascript … activate`, no auth/login flows that pop Chrome.
-  Several `devin` subcommands open a login page when credentials are
-  invalid — prefer programmatic checks (`devin acp` + `authenticate`
-  with `meta.api_key`, HTTP API calls) over interactive CLI commands.
-  If a browser step is genuinely required, print the URL and ask the
-  user to open it themselves.
-
 ## PR requirements
 
 - PR targets `main` — never `dev`; draft state; assignee + reviewer =
@@ -37,36 +26,12 @@ Docker-based home automation server with nginx reverse proxy.
 
 ## Package & dependency security
 
-Never install, upgrade, or add a dependency without completing the
-vetting checklist in `PACKAGE-SECURITY.md` — covers Python packages
-*and* Docker images in `docker-compose.yml` (an image pull is a
-dependency install too). Pin exact versions (`pkg==x.y.z`, image
+The global vetting rules apply and `PACKAGE-SECURITY.md` is this repo's
+authoritative checklist — it covers Python packages *and* Docker images
+in `docker-compose.yml`. Pin exact versions (`pkg==x.y.z`, image
 tag/digest — never `:latest`). Re-pulling already-pinned images or
 reinstalling an already-vetted requirements.txt does not need
 re-vetting.
-
-## Data safety — deletes (CRITICAL)
-
-Shared rule across the morganwilkinson.com app family (site,
-Automated-Novel-Scraper, 3d-printer-workshop, home-server). Any delete
-of user data — a UI action, a script or migration, or an agent-run
-command — must guarantee no important data is lost:
-
-- **Say exactly what will be deleted and get explicit approval first**
-  — which records, how many, and side effects like orphaned
-  references. UI confirm dialogs must describe what is actually
-  removed; never claim related records are deleted when they aren't.
-- **Compound create-then-delete operations must be atomic or strictly
-  ordered.** When an action creates a replacement and removes the
-  original (convert, migrate, move), the delete must never run unless
-  the create succeeded — use a transaction/batch where the store
-  supports one, or gate the delete on the write's success. A failed
-  operation leaves the original data untouched.
-- **Check dependents before deleting** a record other data references —
-  preserve what the references need (snapshot metadata, keep ids,
-  migrate references) or block the delete.
-- **Prefer recoverable deletes** — soft-delete/archive flags, backups,
-  export-before-migration — wherever practical.
 
 ## Normalized URLs (CRITICAL)
 
@@ -332,12 +297,10 @@ nginx.conf changes require nginx container restart; Home Assistant
 changes may require full restart if storage modified; always test
 normalized URLs after configuration changes.
 
-## Documentation sync (REQUIRED)
+## Documentation sync — which docs
 
-Any code, config, or infrastructure change MUST update every doc that
-describes the changed behavior — `README.md`, `AGENTS.md`,
-`NETWORK-ACCESS.md`, `BACKUPS_README.md`, `.devin/rules/` (if
-recreated) — in the **same PR**. Docs must reflect current state: no
-retired services, dead `.local` routes, or removed containers/tunnels
-left described as active. If you notice stale docs while working on
-something else, fix them or flag them to the user.
+The global doc-sync rule applies; the docs that describe this repo's
+state and must be updated in the same PR as any change: `README.md`,
+`NETWORK-ACCESS.md`, `BACKUPS_README.md`, and this profile. Docs must
+reflect current state — no retired services, dead `.local` routes, or
+removed containers/tunnels left described as active.

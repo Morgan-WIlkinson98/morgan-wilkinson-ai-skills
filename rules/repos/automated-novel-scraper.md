@@ -19,17 +19,14 @@ repo). This app owns its Firebase project (`mw-novels`)
 end to end. The only cross-app touchpoint allowed is the orchestrator
 repo (morganwilkinson.com), which hosts the hub and Access config.
 
-## Documentation sync (required)
+## Documentation sync — which docs
 
-Any change to code, config, infrastructure, or deploy behavior MUST
-update the docs in the **same PR** so they always match the real state:
+The global doc-sync rule applies; the docs that describe this repo's
+state and must be updated in the same PR as any behavior change:
 
 - `README.md` — setup, stack, features
 - `AGENTS.md` — if rules/processes changed
 - Any other docs the change touches
-
-Never leave docs describing retired behavior, dead URLs, or removed
-infrastructure. If you notice stale docs while working, fix them.
 
 ## Secrets discipline
 
@@ -38,39 +35,11 @@ Secrets live only in GitHub Actions secrets — never in source,
 (names only — never copy values):
 `NU_RSS_FEED_URL`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `NU_COOKIES`.
 
-## Data safety — deletes (CRITICAL)
-
-Shared rule across the morganwilkinson.com app family (site,
-Automated-Novel-Scraper, 3d-printer-workshop, home-server). Any delete
-of user data — a UI action, a script or migration, or an agent-run
-command — must guarantee no important data is lost:
-
-- **Say exactly what will be deleted and get explicit approval first**
-  — which records, how many, and side effects like orphaned
-  references. UI confirm dialogs must describe what is actually
-  removed; never claim related records are deleted when they aren't.
-- **Compound create-then-delete operations must be atomic or strictly
-  ordered.** When an action creates a replacement and removes the
-  original (convert, migrate, move), the delete must never run unless
-  the create succeeded — use a transaction/batch where the store
-  supports one, or gate the delete on the write's success. A failed
-  operation leaves the original data untouched.
-- **Check dependents before deleting** a record other data references —
-  preserve what the references need (snapshot metadata, keep ids,
-  migrate references) or block the delete.
-- **Prefer recoverable deletes** — soft-delete/archive flags, backups,
-  export-before-migration — wherever practical.
-
 ## Package & dependency security
 
-Never install, upgrade, or add a dependency without completing the
-vetting checklist in `docs/PACKAGE-SECURITY.md` — `pip install` is remote
-code execution. Any automatic-reject condition in the full policy
-(unpatched Critical/High CVE, malicious-package listing, unverifiable
-provenance, remote-code-fetch install) means stop. Report a vetting
-summary and get approval before any install not already in the manifests;
-PyPI only — no alternate indexes, no `curl | sh`, no `--no-deps` side
-installs.
+The global vetting rules apply and `docs/PACKAGE-SECURITY.md` is this
+repo's authoritative checklist. Repo specifics: PyPI only — no alternate
+indexes, no `--no-deps` side installs.
 
 ## Python code quality
 

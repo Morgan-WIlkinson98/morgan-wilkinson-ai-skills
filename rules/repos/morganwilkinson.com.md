@@ -10,18 +10,15 @@ AGENTS.md (removed). `CONTRIBUTING.md` remains the contributor doc.
 This repo is the **orchestrator** for the morganwilkinson.com app
 family.
 
-## Documentation sync (required)
+## Documentation sync — which docs
 
-Any change to code, config, infrastructure, or deploy behavior MUST
-update the docs in the **same PR** so they always match the real state:
+The global doc-sync rule applies; the docs that describe this repo's
+state and must be updated in the same PR as any change:
 
 - `README.md` — service/subdomain tables, stack, workflow
 - `docs/ARCHITECTURE.md` — D2 architecture diagram
   (`docs/diagrams/architecture.d2` → `.svg`) + security posture table
 - `CONTRIBUTING.md` — if the workflow itself changed
-
-Never leave docs describing retired services, dead URLs, or removed
-infrastructure. If you notice stale docs while working, fix them.
 
 ## Changelog sync (required)
 
@@ -69,37 +66,13 @@ unsure, add the entry — a boring extra line beats a silent change.
   runner, lives under `tests/recipe-box/`.
 - Secrets live only in GitHub Actions secrets.
 
-## Agent operating rules
-
-- **Never steal focus on the user's machine** — do not run commands
-  that open browser windows or GUI apps: no `devin auth login`, no
-  `open`, no `osascript … activate`, no auth/login flows that pop
-  Chrome. Several `devin` subcommands open a login page when
-  credentials are invalid — prefer programmatic checks (`devin acp` +
-  `authenticate` with `meta.api_key`, HTTP API calls) over interactive
-  CLI commands. If a browser step is genuinely required, print the URL
-  and ask the user to open it themselves.
-- **Merges to `main` are scoped literally, never expanded (HARD
-  RULE).** An instruction like "merge the PRs" means ONLY the specific
-  PRs created or explicitly named in the current conversation. It never
-  means "all open PRs", "everything on dev", or a `dev`→`main` release
-  train — those are each separate, irreversible production decisions
-  that need their own explicit instruction. If the set of PRs to merge
-  is even slightly ambiguous, STOP and list the candidates by
-  number/title and ask the user to confirm the exact set before merging
-  anything. The same scoping applies to production deploys: deploying
-  `main` is only justified by the merges the user actually authorized.
-
 ## Package & dependency security (required)
 
-Never install, upgrade, or add a dependency without completing the
-vetting checklist in `docs/PACKAGE-SECURITY.md` — applies to npm
-(`package.json`) and Python (`tools/*.py`) alike. Pin exact versions;
-always commit `package.json` + `package-lock.json` together; run
-`npm audit` (or `pip-audit`) after installing; agents post a vetting
-summary and get approval before any install not already in the
-manifest/lockfile — no `--no-save` side installs, no `curl | sh`, no
-new registries.
+The global vetting rules apply and `docs/PACKAGE-SECURITY.md` is this
+repo's authoritative checklist — it covers npm (`package.json`) and
+Python (`tools/*.py`) alike. Repo specifics: always commit
+`package.json` + `package-lock.json` together; run `npm audit` (or
+`pip-audit`) after installing; no `--no-save` side installs.
 
 ## Same-apex links (required)
 
@@ -158,29 +131,6 @@ APIs (`/api/theme`, `/theme.js`, `/apps/api/settings/*`,
 `/admin/api/theme`), and Cloudflare Access configuration, and may
 reference apps' public URLs. Coordination flows through here, never
 app → app.
-
-## Data safety — deletes (CRITICAL)
-
-Shared rule across the morganwilkinson.com app family (site,
-Automated-Novel-Scraper, 3d-printer-workshop, home-server). Any delete
-of user data — a UI action, a script or migration, or an agent-run
-command — must guarantee no important data is lost:
-
-- **Say exactly what will be deleted and get explicit approval first**
-  — which records, how many, and side effects like orphaned
-  references. UI confirm dialogs must describe what is actually
-  removed; never claim related records are deleted when they aren't.
-- **Compound create-then-delete operations must be atomic or strictly
-  ordered.** When an action creates a replacement and removes the
-  original (convert, migrate, move), the delete must never run unless
-  the create succeeded — use a transaction/batch where the store
-  supports one, or gate the delete on the write's success. A failed
-  operation leaves the original data untouched.
-- **Check dependents before deleting** a record other data references —
-  preserve what the references need (snapshot metadata, keep ids,
-  migrate references) or block the delete.
-- **Prefer recoverable deletes** — soft-delete/archive flags, backups,
-  export-before-migration — wherever practical.
 
 ## Repo context
 

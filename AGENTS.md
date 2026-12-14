@@ -49,11 +49,42 @@ When a stated fact turns out wrong, correct it and name the real source.
   new instruction.
 - If it is unclear whether the user wants you to proceed, ask.
 
+## The user's machine — never steal focus
+
+- Do not run commands that open browser windows or GUI apps: no `open`, no
+  `osascript … activate`, no auth/login flows that pop Chrome. Several CLI
+  subcommands (e.g. `devin auth login`) open a login page when credentials
+  are invalid — prefer programmatic checks (`devin acp` + `authenticate`
+  with `meta.api_key`, HTTP API calls) over interactive commands.
+- If a browser step is genuinely required, print the URL and ask the user
+  to open it themselves.
+
 ## Sensitive data — sanitize and ask
 
 - Always sanitize personal or sensitive information before it is committed.
 - Committing anything containing personal data requires explicit approval
   (see "Explicit approval"). Never rely on your own assumption that it's fine.
+
+## Data safety — deletes
+
+Any delete of user data — a UI action, a script or migration, or an
+agent-run command — must guarantee no important data is lost:
+
+- **Say exactly what will be deleted and get explicit approval first** —
+  which records, how many, and side effects like orphaned references. UI
+  confirm dialogs must describe what is actually removed; never claim
+  related records are deleted when they aren't.
+- **Compound create-then-delete operations must be atomic or strictly
+  ordered.** When an action creates a replacement and removes the original
+  (convert, migrate, move), the delete must never run unless the create
+  succeeded — use a transaction/batch where the store supports one, or gate
+  the delete on the write's success. A failed operation leaves the original
+  data untouched.
+- **Check dependents before deleting** a record other data references —
+  preserve what the references need (snapshot metadata, keep ids, migrate
+  references) or block the delete.
+- **Prefer recoverable deletes** — soft-delete/archive flags, backups,
+  export-before-migration — wherever practical.
 
 ## GitHub — repo location
 
@@ -159,6 +190,16 @@ Approval-gated actions:
   or releases, sending external messages, API calls with real-world side
   effects.
 
+Merge and deploy instructions are scoped literally, never expanded. "Merge
+the PRs" means ONLY the specific PRs created or explicitly named in the
+current conversation — never "all open PRs", "everything on dev", or a
+`dev`→`main` release train; those are each separate, irreversible
+production decisions that need their own explicit instruction. If the set
+is even slightly ambiguous, stop, list the candidates by number/title, and
+ask the user to confirm the exact set before merging anything. The same
+scoping applies to production deploys: deploying `main` is only justified
+by the merges the user actually authorized.
+
 This plugin's `hooks.json` blocks the git/GitHub side of those gates as a
 backstop: `gh pr merge`, `git push` forms that write or delete remote state
 beyond routine branch pushes (refspecs targeting `main`, remote deletes,
@@ -206,11 +247,40 @@ that introduces them — record them in that repo's
 
 ## Dependencies
 
-- Prefer building needed functionality in-house over pulling in unvetted
-  third-party packages.
-- When a feature is too large or complex to build yourself, only use packages
-  that are community-verified or officially approved and were published more
-  than 7 days ago. Never use floating/`latest` version ranges.
+- **Build first.** Always try implementing needed functionality in-repo —
+  standard library, an existing dependency, or a few lines of code — before
+  reaching for a package. Before adding a new dependency, weigh
+  build-yourself vs. install — effort, maintenance burden, supply-chain
+  surface, features gained — present the comparison with a recommendation,
+  and get the user's approval for the path.
+- **Vet every package before installing, upgrading, or adding it** — a
+  package install is remote code execution, and an image pull is a
+  dependency install too:
+  - *Necessity* — reject outsized dependency trees for small needs.
+  - *Authenticity* — verify the package name character-by-character against
+    the project's official docs; the registry page must link back to the
+    trusted repository (typosquats, lookalike names).
+  - *Reputation & maintenance* — real adoption, commits and a release
+    within the last 12 months, preferably more than one maintainer.
+  - *Vulnerability status* — the exact version has no unpatched
+    Critical/High findings in OSV / deps.dev and is not in the
+    malicious-packages set.
+  - *Freshness* — prefer versions published 7–30+ days ago; justify any
+    brand-new release.
+  - *Install-time behavior* — prefer wheels/prebuilt binaries; scrutinize
+    `setup.py` and build hooks; reject anything that fetches and runs
+    remote code at install.
+  - *Determinism* — exact or bounded pins, lockfiles committed — never
+    floating/`latest`/`*` ranges.
+  - *Post-install audit* — run the ecosystem's audit tool (`npm audit`,
+    `pip-audit`), review the transitive tree, commit the manifest/lockfile.
+- When a repo ships its own `PACKAGE-SECURITY.md`, that checklist is
+  authoritative — complete it, report a vetting summary, and get approval
+  before any install not already in the manifest. No `curl | sh`, no
+  unapproved registries, no audit-bypass flags.
+- Any automatic-reject condition — unpatched Critical/High CVE,
+  malicious-package listing, unverifiable provenance, remote-code-fetch
+  install — means stop. Do not install.
 - Follow best practices from official sources for the language, plus general
   industry cybersecurity patterns.
 
@@ -226,6 +296,12 @@ that introduces them — record them in that repo's
 
 ## Documentation & diagrams
 
+- **Docs stay in sync in the same PR.** Any change to code, config,
+  infrastructure, or deploy behavior updates every doc that describes it —
+  README, architecture notes, the repo profile, other repo docs — so docs
+  always match the real state. Never leave docs describing retired
+  behavior, dead URLs, or removed infrastructure; fix stale docs you notice
+  while working.
 - Write all diagrams in [D2](https://d2lang.com/), never mermaid.
   `d2` is installed on this machine (`brew install d2`).
 - Keep `.d2` sources under `docs/diagrams/` and commit the rendered `.svg`

@@ -96,20 +96,11 @@ stop and ask the user before proceeding.
 - Prefer well-established releases; do not add a dependency when ~20
   lines of stdlib code does the same job. Every dependency is attack
   surface.
-- **Build vs. install:** always try implementing the functionality
-  in-repo first. Before adding any new dependency, weigh the pros and
-  cons of building it yourself vs. installing a package — effort,
-  maintenance burden, supply-chain surface, features gained — present
-  the comparison with a recommendation, and get the user's approval for
-  the path taken.
 - Keep dependencies updated with security patches.
-- Complete the vetting checklist in `docs/PACKAGE-SECURITY.md` before
-  installing, upgrading, or adding any package. Any automatic-reject
-  condition (unpatched Critical/High CVE, malicious-package listing,
-  unverifiable provenance, remote-code-fetch install) means stop.
-  Agents report a vetting summary and get approval before any install
-  not already in the manifest; PyPI only, no `curl | sh`, no
-  audit-bypass flags.
+- The global vetting/build-first rules apply and
+  `docs/PACKAGE-SECURITY.md` is this repo's authoritative checklist —
+  complete it before installing, upgrading, or adding any package.
+  PyPI only, no `curl | sh`, no audit-bypass flags.
 
 ## Rule 6 — Verification
 

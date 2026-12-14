@@ -8,11 +8,10 @@ trigger: model_decision
 Repo-specific operational context moved here from the repo's former
 AGENTS.md (removed). `CONTRIBUTING.md` remains the contributor doc.
 
-## Documentation sync (required)
+## Documentation sync — which docs
 
-Any change to code, config, build behavior, or the supported-format
-matrix MUST update the docs in the **same PR** so they always match the
-real state:
+The global doc-sync rule applies; the docs that describe this repo's
+state and must be updated in the same PR as any behavior change:
 
 - `README.md` — feature summary, install steps, platform table
 - `docs/FEATURES.md` — the conversion/tool/action matrix and platform
@@ -20,9 +19,6 @@ real state:
   exactly — the registry is the source of truth
 - `docs/TECH.md` — architecture, engines, packaging notes
 - `docs/diagrams/*.d2` + rendered `.svg` — if architecture changed
-
-Never leave docs describing removed formats, retired engines, or dead
-build steps. If you notice stale docs while working, fix them.
 
 ## Releases
 
@@ -34,19 +30,13 @@ build steps. If you notice stale docs while working, fix them.
 
 ## Agent operating rules
 
-- **Never steal focus on the user's machine** — no commands that open
-  browser windows or GUI apps (`open`, `osascript … activate`, auth
-  flows). If a browser step is required, print the URL and ask.
 - ASCII art is fine inside code comments only.
 
-## Package & dependency security (required)
+## Package & dependency security
 
-Never install, upgrade, or add a dependency without completing the
-vetting checklist in `docs/PACKAGE-SECURITY.md`. In short: build-first
-over install, character-by-character name verification, no unpatched
-Critical/High, prefer 7–30+ day old releases, pin exact versions, always
-commit `package.json` + `package-lock.json` together, run `npm audit`
-after.
+The global vetting rules apply and `docs/PACKAGE-SECURITY.md` is this
+repo's authoritative checklist. Repo specifics: always commit
+`package.json` + `package-lock.json` together; run `npm audit` after.
 
 Dependencies that ship native binaries (`ffmpeg-static`, `sharp`,
 `@napi-rs/canvas`, `ffprobe-static`) have extra packaging implications —

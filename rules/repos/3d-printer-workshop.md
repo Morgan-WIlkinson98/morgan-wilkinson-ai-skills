@@ -51,50 +51,9 @@ repo (morganwilkinson.com), which hosts the hub and Access config.
 
 This repo is currently dependency-free (no `package.json`, no
 `requirements.txt`), so every dependency added is a new-dependency security
-decision — complete the vetting checklist in `PACKAGE-SECURITY.md` before
-any install/upgrade/add. Any automatic-reject condition (known
-Critical/High vuln, malicious-package listing, unverifiable authenticity,
-remote-code install) stops the install — see the full policy in
-`PACKAGE-SECURITY.md`.
-
-## Data Safety — Deletes (CRITICAL)
-
-Shared rule across the morganwilkinson.com app family (site,
-Automated-Novel-Scraper, 3d-printer-workshop, home-server). Any delete
-of user data — a UI action, a script or migration, or an agent-run
-command — must guarantee no important data is lost:
-
-- **Say exactly what will be deleted and get explicit approval first**
-  — which records, how many, and side effects like orphaned
-  references. UI confirm dialogs must describe what is actually
-  removed; never claim related records are deleted when they aren't.
-- **Compound create-then-delete operations must be atomic or strictly
-  ordered.** When an action creates a replacement and removes the
-  original (convert, migrate, move), the delete must never run unless
-  the create succeeded — use a transaction/batch where the store
-  supports one, or gate the delete on the write's success. A failed
-  operation leaves the original data untouched.
-- **Check dependents before deleting** a record other data references —
-  preserve what the references need (snapshot metadata, keep ids,
-  migrate references) or block the delete.
-- **Prefer recoverable deletes** — soft-delete/archive flags, backups,
-  export-before-migration — wherever practical.
-
-## Package Policy — Build vs. Install (approval required)
-
-Shared rule across the morganwilkinson.com app family (site,
-Automated-Novel-Scraper, 3d-printer-workshop, home-server). Before
-reaching for a third-party package, always try to build the
-functionality in-repo first:
-
-1. **Attempt a hand-rolled solution first** — standard library, an
-   already-installed dependency, or a modest amount of new code.
-2. **Weigh build vs. install and present both options to the user**
-   before implementing — implementation effort and complexity,
-   long-term maintenance burden, security/supply-chain surface, what
-   the third-party package actually buys — plus your recommendation.
-3. **Proceed only after the user approves the path** — never add a new
-   dependency unilaterally.
+decision — the global vetting rules apply and `PACKAGE-SECURITY.md` holds
+this repo's full checklist (it is authoritative — complete it before any
+install/upgrade/add).
 
 ## Project context
 
