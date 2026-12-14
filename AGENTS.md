@@ -5,6 +5,9 @@ project-level rules or other imported conventions, these rules take
 precedence — except that a repo's own security, compliance, or licensing
 policies always win.
 
+When working in a repo, apply `rules/repos/<repo-name>.md` if it exists —
+repo profiles hold that repo's operational context.
+
 ## Pre-flight — before starting any work in a repo
 
 Run these checks before making any change, and again before resuming work
