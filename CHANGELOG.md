@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#28](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/28)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#29](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/29) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/29/files)
 
 **What changed:** Agents working in the new `morganwilkinson-ios` repo now get its repo context: spec location, free-signing and no-dependency constraints, the website API contract it relies on, and the KV list-op budget.
 
