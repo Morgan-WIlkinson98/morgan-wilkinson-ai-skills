@@ -1,0 +1,74 @@
+---
+description: "Rules for the morganwilkinson-native repo — apply when the working directory is /Users/morganwilkinson/Development/morganwilkinson-native"
+trigger: model_decision
+---
+
+# morganwilkinson-native — repo context
+
+Native apps for morganwilkinson.com. v1 is one multiplatform SwiftUI
+app for **iPhone and Mac** under `apple/`: AI Hub console, Dev Toolbox,
+QR Toolkit, a curated changelog for those three apps, and a Mac menu
+bar extra. The name is platform-neutral — future clients get their own
+top-level folder (`windows/`, `android/`) and `docs/SPEC-<platform>.md`.
+Formerly `morganwilkinson-ios` (GitHub redirects the old URL). The
+server side lives in `Morgan-WIlkinson98/morganwilkinson.com`
+(local: `/Users/morganwilkinson/Development/morganwilkinson.com`).
+
+## Spec first
+
+`docs/SPEC.md` is the implementation spec — scope, architecture,
+milestones (M0–M4) and acceptance criteria; §17 covers the Mac. Read it
+before starting work, and update it in the same PR when a decision
+changes it. Record spike outcomes and design decisions in
+`docs/AUTH.md` / `docs/DECISIONS.md` as the spec directs.
+
+## Hard constraints
+
+- **Free signing (Personal Team).** Neither platform may request a
+  capability the paid Apple Developer Program gates (Push Notifications,
+  iCloud, Associated Domains, Sign in with Apple). Check Apple's
+  supported-capabilities tables before adding any entitlement.
+- **Mac: no restricted entitlements at all** (Apple TN3125) — that is
+  what keeps the Mac build free of a provisioning profile and its 7-day
+  expiry. Only App Sandbox + hardened-runtime entitlements. The Mac uses
+  the **file-based keychain** (`SecItem` without
+  `kSecUseDataProtectionKeychain`); data protection keychain access
+  groups need a profile (Apple TN3137). iOS uses the data protection
+  keychain. Both behind one `Keychain` protocol.
+- **Platform code stays in shells.** `#if os(...)` only in `apple/.../iOS/`,
+  `apple/.../macOS/`, and small adapters — never in feature stores/models.
+- **No third-party packages by default.** Apple frameworks only; any
+  Swift package goes through the global dependency vetting + owner
+  approval.
+- **Never embed secrets** — no Access service tokens or API keys in the
+  bundle or repo. User Access tokens live only in the Keychain.
+- **No offline AI data** — thread content is in memory only on both
+  platforms (spec §15).
+
+## Website contract
+
+The apps call website endpoints directly; verify against the website
+repo's current `main` before relying on any shape:
+
+- `functions/apps/ai/console/api/state.js` and `file.js` (AI Hub API)
+- `functions/_lib/ai-queue.js` (limits, models, media engines)
+- `functions/_lib/cf.js#getIdentity` (Access JWT via cookie or header)
+- `public/apps/changelog/changelog.json` (entry schema)
+
+Keep `docs/API-CONTRACT.md` (spec §7.6) in sync, with the website commit
+SHA it was verified against. Server-side changes the apps need are
+website-repo issues, never edits from this repo.
+
+**KV budget:** a full `GET /apps/ai/console/api/state` costs one KV LIST
+against an account-wide 1,000/day cap. Only poll `?thread=<id>`; never
+put a full load on a timer — including the Mac menu bar extra.
+
+## Testing
+
+- Unit tests: `xcodebuild test` for the iOS simulator **and** the macOS
+  destination (CI runs both).
+- Authenticated flows: test against `https://staging.morganwilkinson.com`
+  (the website's `dev` deploy), never prod-first.
+- iPhone builds expire every 7 days on the free tier — rebuild from
+  Xcode to re-sign. Mac builds don't expire (no profile) — if one stops
+  launching, a restricted entitlement slipped in.
