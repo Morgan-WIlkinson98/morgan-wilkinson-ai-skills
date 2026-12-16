@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Change
 - **Issue:** [#30](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/30)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#31](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/31) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/31/files)
 
 **What changed:** The repo profile follows the rename `morganwilkinson-ios` → `morganwilkinson-native` and now covers the Mac app: no restricted entitlements on Mac (no 7-day profile expiry), file-based keychain on Mac, platform code kept in thin shells, tests on both platforms, and the per-platform folder layout for future clients.
 
