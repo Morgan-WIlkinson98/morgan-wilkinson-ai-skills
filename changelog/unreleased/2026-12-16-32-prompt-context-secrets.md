@@ -3,6 +3,7 @@
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#32](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/32)
+- **Pull request:** [#33](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/33) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/33/files)
 
 **What changed:** Two rules added to `AGENTS.md`, merged into existing sections: "Explicit approval" now requires explaining in plain language what an approval-gated action or prompt-triggering command does and why before the prompt fires; "Sensitive data" now requires asking first (naming the credential and why) before any keychain/secrets/`.env` read, forbids secrets in commits/docs/changelogs/PRs, and keeps retrieved secrets out of chat beyond the minimum needed.
 
