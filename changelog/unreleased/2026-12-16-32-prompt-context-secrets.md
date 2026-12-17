@@ -1,6 +1,6 @@
 ### 2026-12-16 — Prompts get context; credentials ask-first
 
-- **Status:** Pending
+- **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#32](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/32)
 
