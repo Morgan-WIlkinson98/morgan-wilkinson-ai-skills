@@ -75,6 +75,11 @@ When a stated fact turns out wrong, correct it and name the real source.
 - Always sanitize personal or sensitive information before it is committed.
 - Committing anything containing personal data requires explicit approval
   (see "Explicit approval"). Never rely on your own assumption that it's fine.
+- Ask before reading any credential — Keychain (`security`), a secrets
+  manager, an `.env` — and name the credential and why it's needed. Secrets
+  never land in commits, docs, changelogs, commit messages, or PRs; if one
+  slips in, scrub it and rotate. Keep retrieved secrets out of chat and logs
+  beyond the minimum needed.
 
 ## Data safety — deletes
 
@@ -190,6 +195,9 @@ replies with a clear positive affirmation. No magic words are required —
   not standing permission for later actions.
 - If you are unsure whether the user has approved, stop and prompt: describe
   the action again and ask for a clear go-ahead.
+- Prompts arrive with context: before any approval-gated action or any
+  command expected to trigger a permission prompt, state in plain language
+  what it does and why it's needed — never drop a bare prompt on the user.
 
 Approval-gated actions:
 
