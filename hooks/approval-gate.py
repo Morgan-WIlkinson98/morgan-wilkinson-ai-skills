@@ -9,12 +9,13 @@
 #   UserPromptSubmit: records whether the current prompt approves.
 #   PreToolUse:       blocks gated actions when the current prompt did not approve.
 import json
-import os
 import re
 import shlex
 import sys
-import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import STATE_DIR, approved_this_turn, state_path  # noqa: E402
 
 # Python's re.ASCII makes both \w and \s ASCII-only. JavaScript \w is ASCII-only,
 # but \s also matches Unicode whitespace, so expand whitespace classes explicitly.
@@ -63,6 +64,9 @@ BLOCKER = compile_js_regex(
 
 GH_PR_MERGE = compile_js_regex(r"\bgh\s+pr\s+merge\b")
 GIT_PUSH = compile_js_regex(r"\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*push\b")
+GIT_ANY = compile_js_regex(r"\bgit\b")
+# Global git options that consume the following token.
+GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--exec-path"}
 
 MAIN_REFS = {"main", "master", "refs/heads/main", "refs/heads/master"}
 # Push options that delete, overwrite, or publish beyond a single branch.
@@ -74,19 +78,11 @@ PUSH_OPTION_VALUES = {"-o", "--push-option", "--exec", "--receive-pack"}
 # when they target `main` (an absent branch means the repo's default branch).
 GATED_MCP_TOOLS = compile_js_regex(r"(^|_)(merge_pull_request|push_files|create_or_update_file)$")
 
-STATE_DIR = Path(os.environ.get("PLUGIN_DATA") or Path(tempfile.gettempdir()) / "morgan-wilkinson-skills") / "approval-gate"
-
-
 def approves(text):
     return bool(
         (AFFIRMATIVE.search(text) or IMPERATIVE.search(text) or SOLO_IMPERATIVE.search(text))
         and not BLOCKER.search(text)
     )
-
-
-def state_path(session_id):
-    safe_session_id = re.sub(r"[^\w.-]", "_", str(session_id), flags=re.ASCII)
-    return STATE_DIR / f"{safe_session_id}.json"
 
 
 def push_gate(args):
@@ -131,6 +127,52 @@ def push_gate(args):
     return None
 
 
+def git_invocations(command):
+    # Yields the shlex-split token list of each `git ...` invocation (up to the
+    # next command separator), with leading global options preserved.
+    for match in GIT_ANY.finditer(command):
+        args = re.split(r"[\n&|;]", command[match.end() :], maxsplit=1)[0]
+        try:
+            tokens = shlex.split(args)
+        except ValueError:
+            tokens = args.split()
+        yield tokens
+
+
+def git_subcommand(tokens):
+    # First positional after global options = the git subcommand.
+    skip_value = False
+    for token in tokens:
+        if skip_value:
+            skip_value = False
+            continue
+        if token in GIT_VALUE_OPTS:
+            skip_value = True
+            continue
+        if token.startswith("-"):
+            continue
+        return token
+    return None
+
+
+def local_delete_gate(tokens):
+    # Gates destructive local deletes that can drop commits existing nowhere
+    # else: `git worktree remove -f/--force` and `git branch -D` (or
+    # `--delete`/`rm` combined with force). Plain `git branch -d` stays ungated.
+    sub = git_subcommand(tokens)
+    i = tokens.index(sub) + 1 if sub else 0
+    rest = tokens[i:]
+    short = "".join(t[1:] for t in rest if re.fullmatch(r"-[a-zA-Z]+", t))
+    longs = {t.split("=", 1)[0] for t in rest if t.startswith("--")}
+    if sub == "worktree" and rest[:1] in (["remove"], ["rm"]):
+        if "--force" in longs or "f" in short:
+            return "git worktree remove --force"
+    if sub == "branch":
+        if "D" in short or (("d" in short or "--delete" in longs) and ("f" in short or "--force" in longs)):
+            return "git branch -D"
+    return None
+
+
 def gated_action(tool_name="", tool_input=None):
     tool_input = tool_input or {}
     if tool_name == "exec":
@@ -140,6 +182,10 @@ def gated_action(tool_name="", tool_input=None):
         for match in GIT_PUSH.finditer(command):
             push_args = re.split(r"[\n&|;]", command[match.end() :], maxsplit=1)[0]
             gate = push_gate(push_args)
+            if gate:
+                return gate
+        for tokens in git_invocations(command):
+            gate = local_delete_gate(tokens)
             if gate:
                 return gate
         return None
@@ -162,23 +208,14 @@ def gated_action(tool_name="", tool_input=None):
     return None
 
 
-def approved_this_turn(session_id, prompt_id):
-    if not session_id or not prompt_id:
-        return False
-    try:
-        state = json.loads(state_path(session_id).read_text(encoding="utf-8"))
-        return state.get("prompt_id") == prompt_id and state.get("approved") is True
-    except Exception:
-        return False
-
-
 def block(action):
     reason = (
-        f'Blocked by morgan-wilkinson-skills approval gate: "{action}" changes remote state in a way '
-        "that requires explicit approval (merging to main, pushing to main, force pushes, remote "
-        "deletes, or tag/all/mirror pushes). Stop, describe exactly what it will do, and ask the user "
-        'to confirm. Any clear affirmative reply ("yes", "go ahead", "push it", "approved") counts — '
-        "but only in the same message turn as the action."
+        f'Blocked by morgan-wilkinson-skills approval gate: "{action}" requires explicit approval '
+        "— it either changes remote state (merging to main, pushing to main, force pushes, remote "
+        "deletes, or tag/all/mirror pushes) or deletes local state irreversibly (worktree remove "
+        "--force, branch -D) and can destroy commits that exist nowhere else. Stop, describe exactly "
+        'what it will do, and ask the user to confirm. Any clear affirmative reply ("yes", "go ahead", '
+        '"push it", "approved") counts — but only in the same message turn as the action.'
     )
     sys.stdout.write(json.dumps({"decision": "block", "reason": reason}, separators=(",", ":")))
     sys.stderr.write(reason)

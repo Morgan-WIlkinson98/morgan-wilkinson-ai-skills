@@ -1,5 +1,5 @@
 ---
-description: "Rules for the crucible repo — apply when the working directory is /Users/morganwilkinson/Development/crucible"
+description: "Rules for the crucible repo — apply when the working directory is /Users/morganwilkinson/Development/crucible or its crucible-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -73,3 +73,7 @@ Every operation must be safe by construction:
   ever. That is the product's identity.
 - Local verification: `npm test` (converter smoke tests) + `npm start`
   for UI flows; `npm run dist` for packaging changes.
+
+## Worktree setup
+
+- install: `npm ci`   # package-lock.json present

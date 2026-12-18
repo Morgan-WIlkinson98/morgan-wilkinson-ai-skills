@@ -21,14 +21,20 @@ after the user has been away or another agent may have run:
    branch has no upstream)
 5. Stashes: `git stash list`
 
-If any check finds uncommitted, untracked, unpushed, or stashed work, **stop
-before doing anything else**. Read the pending changelog entries
-(`changelog/unreleased/`, or `CHANGELOG.md` if that folder doesn't exist) and
-report: "You have a pending changelog entry for <title> and <N> uncommitted
-files" with the file list, then ask the user what to do with them. Never
-commit, stash, discard, or work around those files on your own — they may
-belong to another agent or be waiting for the user's review. The `changelog`
-skill has the exact report format.
+If any check finds uncommitted, untracked, unpushed, or stashed work:
+
+- **In the main checkout** — that state belongs to the human (or to a
+  session that broke the Worktrees rule). Report it — "You have a pending
+  changelog entry for <title> and <N> uncommitted files" with the file
+  list — then carry on with your own worktree. Never commit, stash,
+  discard, or work around those files on your own.
+- **In your own session worktree** (when resuming one) — **stop before
+  doing anything else**, run the same report, and ask the user what to do
+  with the files; they may belong to an earlier turn waiting for review.
+
+Either way, first read the pending changelog entries (`changelog/unreleased/`,
+or `CHANGELOG.md` if that folder doesn't exist) so the report names them.
+The `changelog` skill has the exact report format.
 
 ## Facts only — never guess (HARD RULE)
 
@@ -115,23 +121,64 @@ organization (capital W-I), never the personal `Morgan-Wilkinson` account.
   `gh api repos/Morgan-Wilkinson/<name>/transfer -f new_owner=Morgan-WIlkinson98`
   and update the git remote.
 
+## Worktrees — one per session's change (HARD RULE)
+
+The main checkout of every repo (`~/Development/<repo>`) belongs to the human.
+A session never commits, merges, rebases, resets, switches, or checks out a
+branch there, and never edits files under it, unless the user's current
+message explicitly tells it to work in the main checkout.
+
+- **Read-only work** (questions, reviews, audits) runs in the main checkout
+  and creates nothing.
+- **Work that will produce a commit** gets its own worktree:
+  1. Pre-flight runs read-only in the main checkout. Its dirty state is the
+     human's: report it, don't stop for it, don't touch it.
+  2. Create the GitHub issue.
+  3. Invoke the `worktree` skill and run `wt new <issue> <slug>` →
+     `<repo>-wt/<issue>-<slug>` on `feature/<issue>-<slug>`, cut from
+     `origin/main` with no upstream. Never build the path by hand; never run
+     `git worktree add` yourself.
+  4. Every later command passes the absolute worktree path as `workdir` (or
+     uses a shell whose cwd is the worktree). Every file edit uses a path
+     under the worktree. Every subagent task states the worktree path.
+- **Never adopt a worktree you didn't create this session.** If the target
+  path or branch already exists, stop and ask.
+- **Merging to `dev`** uses `wt merge-dev` (detached HEAD, `HEAD:dev`
+  push). Never check out `dev` anywhere. If the push is rejected, re-run;
+  never force.
+- **Closing out.** Every reply that ends a turn while you hold a worktree
+  ends with one line: `Worktree: <path> (<branch>, PR #<n> <state>)`.
+  When its PR is merged, the post-merge pipeline retires it (`wt done
+  --sync-dev --delete-branch`). When its PR is closed unmerged or the work
+  is abandoned, ask the user whether to remove it — removal is a delete and
+  needs approval.
+- **Concurrent sessions** get one worktree each — one worktree, one owner.
+  Shared output files (indexes, logs) still race: append, don't rewrite,
+  and re-read before finishing.
+- **Legacy `.worktrees/` and `-wt/dev` checkouts** are not created anymore.
+  Leave existing ones alone; the `worktree-cleanup` skill retires them.
+- **Gitignored files** (`.env`, dependencies, build output) don't exist in a
+  new worktree. Run the repo profile's `worktree_setup` steps; never copy
+  secrets into a worktree.
+
 ## Branching & issues
 
 Feature branches ship to `main` through a PR. `dev` is a testing branch only.
 
 - Start every piece of work with the pre-flight checks above.
-- Create a GitHub issue for the work, then a feature branch from the latest
-  `main`: `feature/<short-description-or-issue>`. Never branch from `dev`.
+- Create a GitHub issue for the work, then a feature branch — created by
+  `wt new` from `origin/main` (see Worktrees): `feature/<issue>-<slug>`.
+  Never branch from `dev`.
   Write the issue body with the template in `rules/issue-template.md`.
 - **`dev` is for testing.** When a feature branch is finished — committed,
   verified, Pending changelog entry in place — merge it into `dev` without a
-  PR and without asking:
-  `git switch dev && git pull --ff-only && git merge --no-ff feature/<name>`,
-  then `git push origin dev`. Pushing `dev` is ungated — it is a pipeline
-  step, not a shipping decision — so always push it explicitly as
-  `git push origin dev` and report the merge instead of asking for it. If the
-  repo has no `dev`, create it with `git branch --no-track dev origin/main`
-  and push it with `git push -u origin dev`.
+  PR and without asking: run `wt merge-dev` in the worktree (it merges on a
+  detached HEAD at `origin/dev` and pushes `HEAD:dev`, retrying on
+  non-fast-forward rejection — never force, never check out `dev`). Pushing
+  `dev` is ungated — it is a pipeline step, not a shipping decision — so
+  report the merge instead of asking for it. If the repo has no `dev`,
+  create it without checking it out: `git branch --no-track dev origin/main`
+  then `git push -u origin dev`.
 - `dev` is never merged into `main`, and nothing branches from it. Never
   reset, rebuild, or force-push `dev` unless the user explicitly tells you to.
 - **Shipping to `main` is automatic too.** Once a feature branch is merged
@@ -248,13 +295,15 @@ the `changelog` skill for the templates and exact procedures.
 
 - After a PR is merged to `main`, run the whole post-merge pipeline in the
   same turn, without asking again — the merge approval covers it, and when
-  the user merges the PR themselves, their report of the merge does. Merge
-  the shipped branch (feature or release) into `dev`, merge `main` into
-  `dev`, `git push origin dev`, delete the shipped branch and its worktree,
-  then run that repo's `docs/DEPLOYMENT-CHECKLIST.md` and report the results
-  (the `changelog` skill, section 6, has the exact sync commands). Both merges
-  are required: `main` takes squash merges, so merging only `main` leaves
-  shipped changelog entries on `dev` as Pending.
+  the user merges the PR themselves, their report of the merge does. Retire
+  the shipped worktree with `wt done --sync-dev --delete-branch`, run from a
+  `workdir` outside the worktree — it merges the shipped branch into `dev`,
+  merges `main` into `dev`, and pushes `HEAD:dev` on a detached HEAD, then
+  removes the worktree and deletes the shipped branch (the `changelog`
+  skill, section 6, has the exact procedure). Both merges are required:
+  `main` takes squash merges, so merging only `main` leaves shipped
+  changelog entries on `dev` as Pending. Then run that repo's
+  `docs/DEPLOYMENT-CHECKLIST.md` and report the results.
 - Also run `docs/DEPLOYMENT-CHECKLIST.md` after any change to the deployment
   pipeline, secrets, or infra. A green merge only proves CI ran; the
   checklist proves the system still works.

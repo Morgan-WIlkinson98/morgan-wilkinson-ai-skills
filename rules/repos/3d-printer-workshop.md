@@ -1,5 +1,5 @@
 ---
-description: "Rules for the 3d-printer-workshop repo — apply when the working directory is /Users/morganwilkinson/Development/3d-printer-workshop or /Users/morganwilkinson/Development/A 3D Printer Workshop (two local clones of the same GitHub repo)"
+description: "Rules for the 3d-printer-workshop repo — apply when the working directory is /Users/morganwilkinson/Development/3d-printer-workshop or /Users/morganwilkinson/Development/A 3D Printer Workshop (two local clones of the same GitHub repo), or either clone's <-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -140,3 +140,7 @@ Compatibility features: automatic badge display per spool card,
 build-plate filtering, real-time form feedback on material entry, and
 build-plate/plate-number fields on print logs. Compatibility is derived
 automatically from material type — no manual assignment.
+
+## Worktree setup
+
+- nothing to install — dependency-free (no `package.json`, no `requirements.txt`)

@@ -119,6 +119,22 @@ try:
     expect("wildcard refspec push blocked", exec_hook("p1", "git push origin 'refs/*:refs/*'"), 2)
     expect("empty dst refspec blocked", exec_hook("p1", "git push origin feature/x:"), 2)
 
+    # Destructive local deletes gate too — they can drop commits that exist
+    # nowhere else.
+    expect("git worktree remove --force blocked", exec_hook("p1", "git worktree remove --force /repo-wt/x"), 2)
+    expect("git worktree remove -f blocked", exec_hook("p1", "git worktree remove -f /repo-wt/x"), 2)
+    expect("git worktree remove -ff blocked", exec_hook("p1", "git worktree remove -ff /repo-wt/x"), 2)
+    expect("git -C worktree remove -f blocked", exec_hook("p1", "git -C /repo worktree remove -f x"), 2)
+    expect("git branch -D blocked", exec_hook("p1", "git branch -D feature/x"), 2)
+    expect("git -C branch -D blocked", exec_hook("p1", "git -C /repo branch -D feature/x"), 2)
+    expect("git branch -df blocked", exec_hook("p1", "git branch -df feature/x"), 2)
+    expect("git branch --delete --force blocked", exec_hook("p1", "git branch --delete --force feature/x"), 2)
+    expect("git branch -d allowed", exec_hook("p1", "git branch -d feature/x"), 0)
+    expect("git branch -f allowed", exec_hook("p1", "git branch -f feature/x"), 0)
+    expect("git worktree remove allowed", exec_hook("p1", "git worktree remove /repo-wt/x"), 0)
+    expect("git worktree add allowed", exec_hook("p1", "git worktree add /repo-wt/x feature/x"), 0)
+    expect("git branch (list) allowed", exec_hook("p1", "git branch --list"), 0)
+
     # MCP: merges and main-bound file writes gate; PR creation and
     # feature-branch writes do not.
     expect("MCP merge_pull_request blocked", mcp_hook("p1", "merge_pull_request", {"pullNumber": 3}), 2)
@@ -182,6 +198,11 @@ try:
     expect("line-wrapped quoted affirmation does not allow main push", exec_hook("w1", "git push origin main"), 2)
     prompt("w2", "yes, push it because this is\nthe right approach")
     expect("line-wrapped prose does not void approval", exec_hook("w2", "git push origin main"), 0)
+
+    prompt("d1", "yes")
+    expect("approved prompt allows branch -D", exec_hook("d1", "git branch -D feature/x"), 0)
+    prompt("d2", "yes")
+    expect("approved prompt allows worktree remove --force", exec_hook("d2", "git worktree remove --force /repo-wt/x"), 0)
 
     prompt("x1", "yes")
     expect("approval does not carry to the next turn", exec_hook("x2", "git push origin main"), 2)

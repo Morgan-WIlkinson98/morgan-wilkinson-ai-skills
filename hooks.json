@@ -9,6 +9,16 @@
           "timeout": 5
         }
       ]
+    },
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 3
+        }
+      ]
     }
   ],
   "PreToolUse": [
@@ -19,6 +29,64 @@
           "type": "command",
           "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/approval-gate.py\"",
           "timeout": 5
+        }
+      ]
+    },
+    {
+      "matcher": "^(exec|edit|write|apply_patch|notebook_edit)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 3
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^exec$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 5
+        }
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 3
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 3
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "timeout": 2
         }
       ]
     }
