@@ -7,6 +7,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-18 — Fix wt.py unlock and rebase-detection bugs
+
+- **Status:** Approved
+- **Type:** Fix
+- **Issue:** [#36](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/36)
+- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+
+**What changed:** `wt done` now removes worktrees that were never locked (it only runs `git worktree unlock` when the worktree is actually locked), and `wt status` no longer reports `merge_in_progress` for a stale `REBASE_HEAD` left behind by a finished rebase.
+
+**Why:** `git worktree unlock` exits 128 on an unlocked worktree, so `wt done` aborted on every pre-hook or manually created worktree. `REBASE_HEAD` can linger after a rebase completes, producing false `merge_in_progress` positives that block LEGACY removal verdicts in the worktree-cleanup sweep.
+
 ### 2026-12-17 — Per-session git worktree lifecycle (wt, hooks, sweeper)
 
 - **Status:** Approved
