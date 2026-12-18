@@ -1,5 +1,5 @@
 ---
-description: "Rules for the morganwilkinson.com repo — apply when the working directory is /Users/morganwilkinson/Development/morganwilkinson.com (or its .worktrees/* checkouts)"
+description: "Rules for the morganwilkinson.com repo — apply when the working directory is /Users/morganwilkinson/Development/morganwilkinson.com or its morganwilkinson.com-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -163,3 +163,8 @@ to change, and NEVER echo a GET's `env_vars` back into a PATCH: the API
 blanks secret values on read, so writing the map back empties every
 secret (that's what wiped the site's secrets on 2026-10-12).
 `{KEY: null}` deletes a var.
+
+## Worktree setup
+
+- install: `npm ci`   # package-lock.json present
+- secrets: Cloudflare-side env vars/secrets — see this profile's secrets notes; never copy secret values into the worktree

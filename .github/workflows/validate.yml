@@ -20,3 +20,9 @@ jobs:
 
       - name: Test approval-gate hook
         run: python3 scripts/test-approval-gate.py
+
+      - name: Test worktrees hook
+        run: python3 scripts/test-worktrees-hook.py
+
+      - name: Test wt script
+        run: python3 scripts/test-wt.py

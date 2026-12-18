@@ -1,5 +1,5 @@
 ---
-description: "Rules for the home-server repo — apply when the working directory is /Users/morganwilkinson/Development/home-server"
+description: "Rules for the home-server repo — apply when the working directory is /Users/morganwilkinson/Development/home-server or its home-server-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -304,3 +304,7 @@ state and must be updated in the same PR as any change: `README.md`,
 `NETWORK-ACCESS.md`, `BACKUPS_README.md`, and this profile. Docs must
 reflect current state — no retired services, dead `.local` routes, or
 removed containers/tunnels left described as active.
+
+## Worktree setup
+
+- TODO(verify): python deps — `requirements.txt` present; install command/venv not confirmed

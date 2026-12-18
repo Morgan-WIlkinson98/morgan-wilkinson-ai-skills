@@ -32,9 +32,9 @@ Collect and show the user:
   - **Merged:** a merged PR exists for the branch and the local tip equals that PR's `headRefOid` (`gh pr list --state merged --head <branch> --json headRefOid`), or the branch is an ancestor of `origin/<default>`.
   - **In flight:** commits not in any merged PR. Note any open PR and its base.
 
-## 3. Changes on `feature/adopt-standards`
+## 3. Changes on `feature/<issue>-adopt-standards`
 
-1. Branch from the default branch: `git switch -c feature/adopt-standards --no-track origin/<default>`. If `dev` does not exist, create it with `git branch --no-track dev origin/<default>` (without `--no-track`, `dev` would pull from and push to the default branch). Push new branches with `git push -u origin <branch>`.
+1. Create the GitHub issue, then the session worktree with `wt new <issue> adopt-standards` (the `worktree` skill; branch `feature/<issue>-adopt-standards` cut from `origin/main` — for a repo whose default branch isn't `main`, point it at `origin/<default>` inside the worktree instead). If `dev` does not exist, create it with `git branch --no-track dev origin/<default>` (without `--no-track`, `dev` would pull from and push to the default branch). Push new branches with `git push -u origin <branch>`.
 2. Bootstrap the changelog per the `changelog` skill, section 1. If a changelog already exists in another format, keep its content verbatim under a `## Before <yyyy-mm-dd>` heading below the year sections and tell the user.
 3. Add a Pending entry for the migration itself (`Type: Change`).
 4. Add a **Ship to `main`** section to the deployment checklist (create `docs/DEPLOYMENT-CHECKLIST.md` if none exists): ship a single feature from its feature branch or several from `release/<yyyy-mm-dd>` cut from `main`; compile the changelog on that branch; PR to `main`; after the merge, merge the shipped branch and then `main` into `dev`. Keep repo-specific steps (version bumps, tags, deploys) and place them on the shipped branch or after the merge — never as a direct commit to `main`.

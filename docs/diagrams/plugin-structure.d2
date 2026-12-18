@@ -10,10 +10,10 @@ repo: GitHub repo\nmorgan-wilkinson-ai-skills {
   rules: "rules/*.md" {
     shape: page
   }
-  skills: "skills/*/SKILL.md" {
+  skills: "skills/*/SKILL.md\n+ worktree (wt.py)\n+ worktree-cleanup" {
     shape: page
   }
-  hooks: "hooks.json\nhooks/approval-gate.py" {
+  hooks: "hooks.json\nhooks/approval-gate.py\nhooks/worktrees.py\nhooks/_common.py" {
     shape: page
   }
 }

@@ -1,5 +1,5 @@
 ---
-description: "Rules for the image-generation repo — apply when the working directory is /Users/morganwilkinson/Development/image-generation"
+description: "Rules for the image-generation repo — apply when the working directory is /Users/morganwilkinson/Development/image-generation or its image-generation-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -24,3 +24,7 @@ repo's authoritative checklist. Repo specifics:
 
 "Ship to `main`" procedures (including syncing `dev` after the merge)
 live in `docs/DEPLOYMENT-CHECKLIST.md`.
+
+## Worktree setup
+
+- TODO(verify): `backend/` and `frontend/` exist and a `requirements.txt` was seen; install commands not confirmed
