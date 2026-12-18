@@ -7,6 +7,41 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-17 — Per-session git worktree lifecycle (wt, hooks, sweeper)
+
+- **Status:** Approved
+- **Type:** Feature
+- **Issue:** [#34](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/34)
+- **Pull request:** [#35](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/35) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/35/files)
+
+**What changed:** Sessions that will produce commits now work in a dedicated
+`<repo>-wt/<issue>-<slug>` worktree instead of the user's main checkout. A new
+`wt` script (`worktree` skill) creates the worktree, merges its branch into
+`dev` on a detached HEAD, and retires it (`wt done`, which also runs the
+post-merge dev sync). A new `worktrees` hook binds each worktree to its
+session (`devin:<session-id>` lock), guards the main checkout against stray
+writes, nudges once when a worktree's upstream goes `[gone]`, and notices
+abandoned worktrees at session start. The approval gate now also covers
+`git worktree remove --force` and `git branch -D`, and a `worktree-cleanup`
+skill sweeps leftovers with evidence-cited verdicts and one approval batch.
+
+**Why:** Sessions were leaving worktrees behind — stale feature worktrees for closed
+PRs, persistent `dev` checkouts, and empty `-wt/` wrapper dirs — and most
+work happened in the user's main checkout, which the human owns. The
+concurrent-sessions rule didn't cover it and wasn't even in this plugin's
+AGENTS.md.
+
+### 2026-12-16 — Prompts get context; credentials ask-first
+
+- **Status:** Approved
+- **Type:** Feature
+- **Issue:** [#32](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/32)
+- **Pull request:** [#33](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/33) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/33/files)
+
+**What changed:** Two rules added to `AGENTS.md`, merged into existing sections: "Explicit approval" now requires explaining in plain language what an approval-gated action or prompt-triggering command does and why before the prompt fires; "Sensitive data" now requires asking first (naming the credential and why) before any keychain/secrets/`.env` read, forbids secrets in commits/docs/changelogs/PRs, and keeps retrieved secrets out of chat beyond the minimum needed.
+
+**Why:** The rules lived only in the local fallback `~/.config/devin/AGENTS.md`, so sessions running under the plugin missed them — bare permission prompts arrived without context and credential lookups had no explicit etiquette.
+
 ### 2026-12-15 — Rename the iOS repo profile to morganwilkinson-native and add macOS
 
 - **Status:** Approved
