@@ -76,7 +76,10 @@ def fetch(repo, *refs):
 
 
 def merge_in_progress(wt):
-    for ref in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
+    # REBASE_HEAD is not checked: it can linger after a rebase finishes, so
+    # the rebase-merge/rebase-apply state dirs are the authoritative signal
+    # (same one `git status` uses to report a rebase in progress).
+    for ref in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
         if git(wt, "rev-parse", "-q", "--verify", ref, ok=(0, 1)).returncode == 0:
             return True
     gd = git_dir(wt)
@@ -255,7 +258,16 @@ def cmd_done(args):
 
     if str(Path.cwd()).startswith(str(wt)):
         print(f"warning: this process's cwd is inside {wt}; use a workdir outside it afterwards.", file=sys.stderr)
-    git(repo, "worktree", "unlock", str(wt), ok=(0, 1))
+    # Unlock only when actually locked: `git worktree unlock` exits 128 on an
+    # unlocked worktree, and worktrees created before/outside `wt new` have
+    # no lock at all.
+    locked = {
+        os.path.realpath(e["path"])
+        for e in worktree_list(repo)
+        if e.get("locked") is not None
+    }
+    if os.path.realpath(wt) in locked:
+        git(repo, "worktree", "unlock", str(wt))
     git(repo, "worktree", "remove", str(wt))
     if args.delete_branch:
         git(repo, "branch", "-D", branch)
