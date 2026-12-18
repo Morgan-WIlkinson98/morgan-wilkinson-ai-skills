@@ -299,3 +299,8 @@ route each "pay from / move to" line through the right account:
 
 The full map with real last-4s and the recurring-charge watch list lives
 in the gitignored `Banks/AGENTS.md`.
+
+## Worktree setup
+
+- install: `pip install -e .`   # README
+- secrets: none needed in the worktree — credentials live in Keychain; `.env` files inside the repo are refused

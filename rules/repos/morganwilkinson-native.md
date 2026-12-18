@@ -1,5 +1,5 @@
 ---
-description: "Rules for the morganwilkinson-native repo — apply when the working directory is /Users/morganwilkinson/Development/morganwilkinson-native"
+description: "Rules for the morganwilkinson-native repo — apply when the working directory is /Users/morganwilkinson/Development/morganwilkinson-native or its morganwilkinson-native-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -72,3 +72,7 @@ put a full load on a timer — including the Mac menu bar extra.
 - iPhone builds expire every 7 days on the free tier — rebuild from
   Xcode to re-sign. Mac builds don't expire (no profile) — if one stops
   launching, a restricted entitlement slipped in.
+
+## Worktree setup
+
+- nothing to install — Xcode project (`apple/MorganWilkinson.xcodeproj`)

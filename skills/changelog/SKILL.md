@@ -106,8 +106,8 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 
 **Choose the branch to ship**
 
-- **Single feature:** the feature branch. Update it with `git fetch --all --prune && git switch feature/<name> && git merge --no-ff origin/main`.
-- **Several features:** `git switch -c release/<yyyy-mm-dd> --no-track origin/main`, then `git merge --no-ff feature/<name>` for each feature the user chose (list the Pending entries on `dev` to help them choose). Use `release/<yyyy-mm-dd>-2`, `-3`, … for further releases on the same day.
+- **Single feature:** the feature branch, in its session worktree. Update it with `git fetch --all --prune && git switch feature/<name> && git merge --no-ff origin/main`.
+- **Several features:** in the session worktree, `git switch -c release/<yyyy-mm-dd> --no-track origin/main`, then `git merge --no-ff feature/<name>` for each feature the user chose (list the Pending entries on `dev` to help them choose). Use `release/<yyyy-mm-dd>-2`, `-3`, … for further releases on the same day.
 
 **Compile on the shipped branch**
 
@@ -121,19 +121,19 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 8. After the PR is opened, replace the placeholder PR number in the compiled links in a follow-up commit on the same branch.
 9. The user merges the PR (or explicitly tells you to). If another PR to `main` merged first, `CHANGELOG.md` will conflict: merge `origin/main` into the branch, keep both entries with the newest first, and push.
 
-**After the PR is merged — sync `dev`**
+**After the PR is merged — sync `dev` and retire the worktree**
 
-1. Merge the shipped branch into `dev`, then merge `main` into `dev`, then `git push origin dev` — all in the same turn as the merge, without asking again (AGENTS.md, "Merging — post-merge checklist"):
+1. `git fetch --all --prune`.
+2. Run, from a `workdir` **outside** the worktree (the repo's main checkout or `~` — the worktree is being deleted under you):
    ```
-   git fetch --all --prune && git switch dev && git pull --ff-only
-   git merge --no-ff <feature/name | release/yyyy-mm-dd> -m "Merge <branch> into dev"
-   git merge --no-ff origin/main -m "Merge main into dev"
+   python3 "$WT" done --path <worktree> --sync-dev --delete-branch
    ```
-   Use the local shipped branch: repos that delete head branches on merge remove the remote copy. If the local branch is missing, recreate it from the PR's head commit (`gh pr view <n> --json headRefOid`) before merging.
-   Both merges are required. `main` only accepts squash or rebase merges, so the squash commit on `main` does not carry the compile commit's deletions to `dev`: merging only `main` leaves the shipped entry files on `dev` as Pending. Merging the shipped branch first applies the deletions and the compiled `CHANGELOG.md`; merging `main` afterwards keeps `dev` in step with `main`. If either merge conflicts, stop and show the user the conflict.
-2. Verify before pushing:
-   - `git diff origin/main dev -- CHANGELOG.md` is empty.
-   - The only files left in `dev`'s `changelog/unreleased/` belong to features still being tested.
-3. Delete the shipped branch and its worktree — GitHub removes the remote on merge, and local cleanup is part of the pipeline. Then run the repo's `docs/DEPLOYMENT-CHECKLIST.md` if it has one.
+   (`$WT` = the `worktree` skill's `wt.py`; the worktree is the one that held the shipped branch.) `wt done` merges the shipped branch into `dev`, merges `main` into `dev`, and pushes `HEAD:dev` — all on a detached HEAD at `origin/dev`, so `dev` is never checked out anywhere — then removes the worktree and deletes the shipped branch. All in the same turn as the merge, without asking again (AGENTS.md, "Merging — post-merge checklist").
+   If the local shipped branch is missing (its worktree was already removed), recreate it from the PR's head commit (`gh pr view <n> --json headRefOid`) before running `wt done`.
+   Both merges are required. `main` only accepts squash or rebase merges, so the squash commit on `main` does not carry the compile commit's deletions to `dev`: merging only `main` leaves the shipped entry files on `dev` as Pending. Merging the shipped branch first applies the deletions and the compiled `CHANGELOG.md`; merging `main` afterwards keeps `dev` in step with `main`. If either merge conflicts, `wt` aborts, reports the conflicted files, and removes nothing — stop and show the user the conflict.
+3. Verify the sync afterwards:
+   - `git fetch origin dev && git diff origin/main origin/dev -- CHANGELOG.md` is empty.
+   - The only files left in `dev`'s `changelog/unreleased/` belong to features still being tested (`git ls-tree --name-only origin/dev changelog/unreleased/`).
+4. If the session's worktree is gone and the session itself is over, nothing remains to clean — GitHub removed the remote branch on merge. Then run the repo's `docs/DEPLOYMENT-CHECKLIST.md` if it has one.
 
 Never push to `main` directly, merge `dev` into `main`, or bypass branch protection.

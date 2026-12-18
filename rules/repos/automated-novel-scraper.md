@@ -1,5 +1,5 @@
 ---
-description: "Rules for the Automated-Novel-Scraper repo — apply when the working directory is /Users/morganwilkinson/Development/Automated-Novel-Scrapper (note the local dir is misspelled 'Scrapper')"
+description: "Rules for the Automated-Novel-Scraper repo — apply when the working directory is /Users/morganwilkinson/Development/Automated-Novel-Scrapper (note the local dir is misspelled 'Scrapper') or its Automated-Novel-Scrapper-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -119,3 +119,7 @@ pip install -r requirements.txt
 python -m playwright install chromium
 cp core/config.example.py config.py   # fill in credentials — never commit it
 ```
+
+## Worktree setup
+
+- TODO(verify): python deps — `requirements.txt` and `pyproject.toml` present; install command not confirmed

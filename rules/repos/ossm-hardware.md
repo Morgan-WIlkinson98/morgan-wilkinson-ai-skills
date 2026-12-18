@@ -1,5 +1,5 @@
 ---
-description: "Rules for the OSSM-hardware repo — apply when the working directory is /Users/morganwilkinson/Development/OSSM-hardware"
+description: "Rules for the OSSM-hardware repo — apply when the working directory is /Users/morganwilkinson/Development/OSSM-hardware or its OSSM-hardware-wt/* worktrees"
 trigger: model_decision
 ---
 
@@ -259,3 +259,7 @@ Uses `min_spiffs.csv` (PlatformIO minimal SPIFFS partition).
   CodeGroup for multi-language; Accordions for progressive disclosure;
   RequestExample/ResponseExample for API endpoints; ParamField /
   ResponseField for API fields; Expandable for nested properties.
+
+## Worktree setup
+
+- build: `pio run -e development`   # PlatformIO installs toolchain + libs on first build (Software/)
