@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#34](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/34)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#35](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/35) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/35/files)
 
 **What changed:** Sessions that will produce commits now work in a dedicated
 `<repo>-wt/<issue>-<slug>` worktree instead of the user's main checkout. A new
