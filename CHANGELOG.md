@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#36](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/36)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#37](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/37) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/37/files)
 
 **What changed:** `wt done` now removes worktrees that were never locked (it only runs `git worktree unlock` when the worktree is actually locked), and `wt status` no longer reports `merge_in_progress` for a stale `REBASE_HEAD` left behind by a finished rebase.
 
