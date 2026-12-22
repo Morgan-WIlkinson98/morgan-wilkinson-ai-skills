@@ -27,6 +27,9 @@ state and must be updated in the same PR as any behavior change:
   tag (tags are immutable — confirm the commit and version first) — CI
   builds the `.dmg` (arm64+x64) and `.exe` and publishes the GitHub
   Release. Full steps in `docs/DEPLOYMENT-CHECKLIST.md`.
+- The GitHub Release notes carry the full changelog list — the compiled
+  text of every entry the release ships (title, type, issue, what
+  changed, why), never just a link to `CHANGELOG.md`.
 
 ## Agent operating rules
 

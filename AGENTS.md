@@ -207,8 +207,9 @@ link. Only merging the PR to `main` requires explicit approval (see
 Test thoroughly — including on `dev` when the repo deploys it — before
 opening a PR. Every PR gets a description that is genuinely useful to a
 reviewer — full enough that they don't have to reconstruct context from the
-diff. A release PR covers every feature it carries, linking each changelog
-entry and issue:
+diff. A release PR covers every feature it carries by inlining the full
+text of each changelog entry — title, type, issue, what changed, and why —
+never just links back to the changelog:
 
 - **Summary** — 1–3 bullets describing behavior, not filenames.
 - **Why** — what it addresses/fixes and why; the most important part. Link the
