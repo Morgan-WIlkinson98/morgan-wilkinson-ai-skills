@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#41](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/41)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42/files)
 
 **What changed:** Both app-family repo profiles (`morganwilkinson.com.md`, `morganwilkinson-native.md`) gained a "Cross-platform parity (required)" rule: a feature shipped on one platform must ship on every platform that carries the app (web, iOS, macOS, Windows), with same-turn parity tracking issues, recorded form-factor divergences, and owner-picked canonical implementations per conflict.
 
