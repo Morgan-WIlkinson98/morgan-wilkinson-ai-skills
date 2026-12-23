@@ -128,7 +128,7 @@ A Game Project Plan is complete only when all of these hold:
 - [ ] **3–5 crisp Design Pillars** exist and actually constrain scope (not vague platitudes like "fun" or "high quality").
 - [ ] **Core, Session, and Meta loops** are concrete and connected — a reader can trace what the player does in second 10, minute 10, and day 10.
 - [ ] **Character, world, and scene design** tie visual/spatial choices (silhouette, shape language, affordances, Kishōtenketsu) directly to gameplay.
-- [ ] **Acquisition strategy** passes the 3-second GIF test and matches real storefront mechanics for the target platform(s).
+- [ ] **Acquisition strategy** defines a concrete 3-second visual hook (GIF-test target to validate in Vertical Slice) and matches real storefront mechanics for the target platform(s).
 - [ ] **Retention strategy** explicitly covers First 5 Min, D1, D7, D30, and Elder Game using SDT/PENS and White Hat motivation — with zero predatory dark patterns.
 - [ ] **Platform strategy** either deeply exploits the user's named platform(s) or provides a clear cross-platform architecture + recommended lead platform.
 - [ ] **Scope is realistic**: MVP, Target, and Stretch are separated, and top risks have concrete mitigations and playtest hypotheses.
