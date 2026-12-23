@@ -24,7 +24,7 @@ Read this file fully. Then load the detailed guides in `guides/` as you work thr
 
 ## 2. Interactive workflow
 
-Follow these steps in order. Adapt depth to the user's input — if they give a one-sentence idea, run a tight discovery pass first; if they bring a detailed pitch, skip questions already answered and focus on sharpening gaps.
+For a new game project plan, follow these steps in order — if the user gives a one-sentence idea, run a tight discovery pass first; if they bring a detailed pitch, skip questions already answered and focus on sharpening gaps. For a focused refinement of an existing plan (e.g., retention loop or platform adaptation), run only the relevant steps and update those sections rather than rewriting the whole plan.
 
 1. **Intake & Discovery.** Read the user's idea and identify:
    - What is known vs. what is open (core fantasy, genre, target platform(s), session length, solo/multiplayer, scope/team size, whether they also want a Technical Plan).
