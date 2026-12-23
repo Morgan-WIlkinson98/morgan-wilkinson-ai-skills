@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Change
 - **Issue:** [#44](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/44)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#45](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/45) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/45/files)
 
 **What changed:** New rules: a local install of a production build must leave exactly one copy on the machine (with enumeration commands for where strays hide), and any merge that promotes a version to production must remove the beta/preview builds it replaces in the same turn. The morganwilkinson-native repo profile documents the MW-specific cleanup mechanics.
 
