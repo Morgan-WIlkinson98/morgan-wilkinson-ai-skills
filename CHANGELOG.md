@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Change
 - **Issue:** [morganwilkinson.com#260](https://github.com/Morgan-WIlkinson98/morganwilkinson.com/issues/260)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>)
+- **Pull request:** [#43](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/43) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/43/files)
 
 **What changed:** `rules/repos/morganwilkinson.com.md` gains a "Native app contract (required)" section listing the five files the iOS/macOS/Windows apps consume directly (console state/file APIs, ai-queue limits, cf.js identity, changelog.json schema) and requiring an **iOS impact: none/additive/breaking** line on any PR touching them, with a linked native-repo issue for breaking changes.
 
