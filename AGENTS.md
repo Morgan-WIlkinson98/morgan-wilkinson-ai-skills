@@ -308,12 +308,46 @@ the `changelog` skill for the templates and exact procedures.
 - Also run `docs/DEPLOYMENT-CHECKLIST.md` after any change to the deployment
   pipeline, secrets, or infra. A green merge only proves CI ran; the
   checklist proves the system still works.
+- If the merge promotes a version to production, remove the beta it
+  replaces in the same turn — beta/preview builds installed on local
+  machines, simulators, and devices, and any deployed preview artifacts.
+  Report exactly what was removed. See "Local installs — one production
+  copy" for how to find every copy.
 
 ## Deployment checklist
 
 When you come across deployment/setup steps in a repo — or implement a feature
 that introduces them — record them in that repo's
 `docs/DEPLOYMENT-CHECKLIST.md`.
+
+## Local installs — one production copy
+
+Installing a build on the user's machine isn't done until it is the only
+copy. When asked to install the latest production build of an app,
+enumerate every installed copy and remove all but the canonical install —
+removing the app's own stale copies is part of the ask, not a separate
+delete approval.
+
+- Find copies by bundle ID, not filename:
+  `mdfind "kMDItemCFBundleIdentifier == '<bundle.id>'"`, plus `fd -t d
+  '<App>.app'` sweeps of `~/Downloads`, `~/Applications`, `/Applications`,
+  `~/Desktop`, and `/tmp`.
+- Xcode hides copies in `~/Library/Developer/Xcode/DerivedData/<Proj>-*`,
+  `~/Library/Developer/CoreSimulator/Devices` (bundle and data
+  containers), `~/Library/Developer/XCTestDevices` (cloned test devices —
+  delete by path), and the CoreDevice install-delta cache under
+  `~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/**/AppInstallationBinaryDeltas/<bundle.id>`.
+- Simulators: `xcrun simctl uninstall <udid> <bundle.id>`. A shutdown sim
+  must be booted first — `xcrun simctl boot` is headless and does not open
+  the Simulator window — then shut it down again.
+- Physical devices: `devicectl` installs replace in place on a matching
+  bundle ID — one install per ID, nothing to delete unless older copies
+  used different IDs.
+- Keep the app's own `~/Library/Containers/<bundle.id>` and
+  `~/Library/Caches/<bundle.id>` when they belong to the surviving
+  install — that is its data, not a stray copy.
+- Report exactly what was removed and what remains. Never delete anything
+  that isn't the app being replaced.
 
 ## Dependencies
 
