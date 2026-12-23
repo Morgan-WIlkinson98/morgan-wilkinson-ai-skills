@@ -155,6 +155,30 @@ APIs (`/api/theme`, `/theme.js`, `/apps/api/settings/*`,
 reference apps' public URLs. Coordination flows through here, never
 app → app.
 
+## Cross-platform parity (required)
+
+The apps this repo hosts that also ship natively — currently AI Hub
+console (`/apps/ai/console`), Dev Toolbox (`/tools`), QR Toolkit
+(`/apps/qr`), and the curated changelog (`/apps/changelog`) — belong to
+a cross-platform app family spanning web, iOS, macOS (`apple/`), and
+Windows (`windows/`) in `morganwilkinson-native`. **A feature shipped on
+one platform must be shipped on every platform that carries the app**,
+and it must look and behave the same on each:
+
+- Changing a shared app here means filing a parity tracking issue in
+  `morganwilkinson-native` for each affected client in the same turn —
+  including the web side when the change lands elsewhere first — and
+  keeping this repo aligned with the parity spec in that repo's
+  `docs/PARITY-*.md`.
+- Divergence is allowed only where the form factor requires it; feature
+  availability and the visual language stay equivalent, and every
+  deliberate divergence is recorded in the parity spec with its reason.
+- When platforms disagree on look or behavior, the owner picks the
+  canonical implementation per conflict — never pick silently.
+- Apps that exist only here (pets, pantry, novels, admin, …) are out of
+  scope. Adding a new app to the family means committing to all four
+  platforms.
+
 ## Repo context
 
 - Static site in `public/` on Cloudflare Pages — project

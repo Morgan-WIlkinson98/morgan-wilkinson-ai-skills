@@ -22,6 +22,31 @@ before starting work, and update it in the same PR when a decision
 changes it. Record spike outcomes and design decisions in
 `docs/AUTH.md` / `docs/DECISIONS.md` as the spec directs.
 
+## Cross-platform parity (required)
+
+This repo ships one app family on several platforms: iOS and macOS under
+`apple/`, Windows under `windows/` — alongside the web versions hosted
+in `morganwilkinson.com`. Within the features this family ships —
+currently AI Hub console, Dev Toolbox, QR Toolkit, and the curated
+changelog — **a feature shipped on one platform must be shipped on all
+platforms that carry it**, and it must look and behave the same on each:
+
+- Adding or changing a feature on any platform means filing a parity
+  tracking issue for each other platform in the same turn, and updating
+  the parity spec (`docs/PARITY-*.md`) so the target stays written down
+  rather than tribal.
+- Divergence is allowed only where the form factor requires it (iPhone
+  tab bar vs. Mac sidebar, camera vs. no camera, menu bar extra). Feature
+  availability and the visual language stay equivalent. Record every
+  deliberate divergence in the parity spec with its reason.
+- When platforms disagree on look or behavior, the owner picks the
+  canonical implementation per conflict — never pick silently. Record
+  the decision in the parity spec.
+- Site apps that exist only on the web (pets, pantry, novels, …) are out
+  of scope — the rule binds only the platforms that ship a given
+  feature. Adding a new app to the family means committing to all four
+  platforms.
+
 ## Hard constraints
 
 - **Free signing (Personal Team).** Neither platform may request a
