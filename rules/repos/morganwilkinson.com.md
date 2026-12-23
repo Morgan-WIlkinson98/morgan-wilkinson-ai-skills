@@ -33,6 +33,29 @@ tells people what moved.
 Docs-only, CI, test, and internal-refactor PRs are exempt. When
 unsure, add the entry — a boring extra line beats a silent change.
 
+## Native app contract (required)
+
+The native apps (iOS / macOS / Windows —
+Morgan-WIlkinson98/morganwilkinson-native) consume these files
+directly; the repos ship separately, so a breaking change here breaks
+every shipped client:
+
+- `functions/apps/ai/console/api/state.js` — `GET`/`POST` actions,
+  thread/turn shapes, limits
+- `functions/apps/ai/console/api/file.js` — upload/download
+- `functions/_lib/ai-queue.js` — limits and model/media lists surfaced
+  via `state`
+- `functions/_lib/cf.js` — `getIdentity` (Access JWT) + `sameOrigin()`
+- `public/apps/changelog/changelog.json` — entry schema
+
+Any PR touching these files must state **iOS impact: none / additive /
+breaking** in its description (the PR template carries the line). A
+breaking change also needs a linked issue in
+Morgan-WIlkinson98/morganwilkinson-native before merge — see the
+cross-platform parity rule. `ios-contract-reminder.yml` comments a
+nudge on PRs whose diff touches these paths; it is a reminder, not a
+gate.
+
 ## Workflow specifics
 
 - `dev` deploys to `staging.morganwilkinson.com` — the only place
