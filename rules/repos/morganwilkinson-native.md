@@ -98,6 +98,25 @@ put a full load on a timer — including the Mac menu bar extra.
   Xcode to re-sign. Mac builds don't expire (no profile) — if one stops
   launching, a restricted entitlement slipped in.
 
+## Local installs
+
+Installing a build on Morgan's Mac or iPhone ends with exactly one copy:
+`/Applications/MW.app` on the Mac, the device's single
+`com.morganwilkinson.app` on iPhone. Find strays before and after
+installing:
+
+- `mdfind "kMDItemCFBundleIdentifier == 'com.morganwilkinson.app'"`
+- `fd -t d '^MW.app$' ~/Library/Developer /tmp ~/Downloads ~/Applications /Applications`
+- Sims: `xcrun simctl uninstall <udid> com.morganwilkinson.app`; boot
+  shutdown sims headless first. Cloned test devices under
+  `~/Library/Developer/XCTestDevices` are removed by path.
+- iPhone: `xcrun devicectl device info apps --device <udid>` — a matching
+  bundle ID replaces in place, so the device never holds two copies.
+- Clear stale `DerivedData/MorganWilkinson-*` folders and the CoreDevice
+  delta cache `~/Library/Containers/com.apple.CoreDevice.CoreDeviceService/**/AppInstallationBinaryDeltas/com.morganwilkinson.app`.
+- Keep `~/Library/Containers/com.morganwilkinson.app` and
+  `~/Library/Caches/com.morganwilkinson.app` — the live app's own data.
+
 ## Worktree setup
 
 - nothing to install — Xcode project (`apple/MorganWilkinson.xcodeproj`)
