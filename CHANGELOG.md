@@ -7,6 +7,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-22 — Native-app contract section in the morganwilkinson.com profile
+
+- **Status:** Approved
+- **Type:** Change
+- **Issue:** [morganwilkinson.com#260](https://github.com/Morgan-WIlkinson98/morganwilkinson.com/issues/260)
+- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>)
+
+**What changed:** `rules/repos/morganwilkinson.com.md` gains a "Native app contract (required)" section listing the five files the iOS/macOS/Windows apps consume directly (console state/file APIs, ai-queue limits, cf.js identity, changelog.json schema) and requiring an **iOS impact: none/additive/breaking** line on any PR touching them, with a linked native-repo issue for breaking changes.
+
+**Why:** Server and client live in different repos, so a contract break only surfaces when someone opens the app. The website-side half (CONTRIBUTING rule, PR template line, reminder workflow) ships as morganwilkinson.com's own PR for the same issue.
+
 ### 2026-12-22 — Inline the full changelog list in every release artifact
 
 - **Status:** Approved
