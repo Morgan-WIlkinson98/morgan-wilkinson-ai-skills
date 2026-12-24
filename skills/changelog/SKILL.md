@@ -127,6 +127,8 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 2. Run, from a `workdir` **outside** the worktree (the repo's main checkout or `~` — the worktree is being deleted under you):
    ```
    python3 "$WT" done --path <worktree> --sync-dev --delete-branch
+   (`python` or `py -3` where `python3` isn't usable — or `sh
+   "${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh" "$WT" ...`)
    ```
    (`$WT` = the `worktree` skill's `wt.py`; the worktree is the one that held the shipped branch.) `wt done` merges the shipped branch into `dev`, merges `main` into `dev`, and pushes `HEAD:dev` — all on a detached HEAD at `origin/dev`, so `dev` is never checked out anywhere — then removes the worktree and deletes the shipped branch. All in the same turn as the merge, without asking again (AGENTS.md, "Merging — post-merge checklist").
    If the local shipped branch is missing (its worktree was already removed), recreate it from the PR's head commit (`gh pr view <n> --json headRefOid`) before running `wt done`.
