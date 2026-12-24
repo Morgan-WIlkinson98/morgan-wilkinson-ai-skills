@@ -7,6 +7,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-24 — Add goal-completeness rule to global rules
+
+- **Status:** Approved
+- **Type:** Change
+- **Issue:** [#48](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/48)
+- **Pull request:** [#49](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/49) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/49/files)
+
+**What changed:** New AGENTS.md section "Goal completeness — the goal defines the scope": implementing a feature means making it work end-to-end and shippable, including prerequisites discovered along the way that fall outside the stated scope. `rules/coding-behavior.md` reconciles the rule with simplicity-first (necessary, not speculative) and goal-driven execution (done means works, not checklist ticked).
+
+**Why:** A session finished an issue's listed items but left the feature non-functional — it couldn't serve episodes because a required subcommand was missing. Reporting a gap is not done; the goal defines the scope.
+
 ### 2026-12-23 — Add install-cleanup and beta-removal rules
 
 - **Status:** Approved
@@ -33,7 +44,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#41](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/41)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42/files)
+- **Pull request:** [#49](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/42/files)
 
 **What changed:** Both app-family repo profiles (`morganwilkinson.com.md`, `morganwilkinson-native.md`) gained a "Cross-platform parity (required)" rule: a feature shipped on one platform must ship on every platform that carries the app (web, iOS, macOS, Windows), with same-turn parity tracking issues, recorded form-factor divergences, and owner-picked canonical implementations per conflict.
 
