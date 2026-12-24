@@ -76,17 +76,17 @@ Use this outline for the exported plan. Drop or condense subsections only when t
 - **Difficulty, Flow Curve & Accessibility**
 - **Onboarding & First 5 Minutes (FTUE):** <Invisible tutorial beats, first "aha!" moment>
 
-## 3. World, Narrative & Scene Design
-- **Premise, Setting & Tone**
+## 3. World, Narrative & Scene / Stage Design
+- **Premise, Setting & Tone** (or Fantasy & Atmosphere for abstract/arcade/sports games)
 - **Ludonarrative Harmony:** <How mechanics reinforce theme>
 - **Environmental Storytelling & Affordance Language:** <Cultural/inferred visual rules>
-- **Scene & Level Design:** <Kishōtenketsu 4-step structure, sightlines, landmarks, pacing curve, biome/scene catalog>
+- **Scene / Stage Design (Genre-Adapted):** <Kishōtenketsu 4-step pacing; spatial sightlines/landmarks OR board/table/workspace focal hierarchy; scene/stage catalog>
 - **Visual Direction & Audio / Soundscape Plan**
 
-## 4. Character & Entity Design
-- **Protagonist / Player Avatar:** <Silhouette, shape language, kit, progression, personality>
-- **Key NPCs / Allies** (if applicable)
-- **Antagonists, Enemies & Hazards:** <Role matrix, shape contrast, attack telegraphing, counterplay>
+## 4. Character, Cast & Entity Design (Genre-Adapted)
+- **Player Avatar / Core Piece / Faction:** <Silhouette, shape language, kit/stats, progression, identity>
+- **Key NPCs, Companions or Townsfolk** (if applicable)
+- **Opponents, Enemies, Hazards, Cards, Units or Puzzle Pieces:** <Genre-appropriate role matrix, visual contrast, state/intent telegraphing, interaction/counterplay>
 
 ## 5. Attracting Players (Acquisition & Marketability)
 - **The Hook & 3-Second GIF Test:** <Visual moment that sells the game without sound>
