@@ -17,6 +17,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import STATE_DIR, approved_this_turn, state_path  # noqa: E402
 
+# Windows consoles can run a legacy code page (cp1252): an unencodable
+# character must never crash the block path.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except AttributeError:
+        pass
+
 # Python's re.ASCII makes both \w and \s ASCII-only. JavaScript \w is ASCII-only,
 # but \s also matches Unicode whitespace, so expand whitespace classes explicitly.
 JS_WHITESPACE_CHARS = r"\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
@@ -211,11 +219,11 @@ def gated_action(tool_name="", tool_input=None):
 def block(action):
     reason = (
         f'Blocked by morgan-wilkinson-skills approval gate: "{action}" requires explicit approval '
-        "— it either changes remote state (merging to main, pushing to main, force pushes, remote "
+        "-- it either changes remote state (merging to main, pushing to main, force pushes, remote "
         "deletes, or tag/all/mirror pushes) or deletes local state irreversibly (worktree remove "
         "--force, branch -D) and can destroy commits that exist nowhere else. Stop, describe exactly "
         'what it will do, and ask the user to confirm. Any clear affirmative reply ("yes", "go ahead", '
-        '"push it", "approved") counts — but only in the same message turn as the action.'
+        '"push it", "approved") counts -- but only in the same message turn as the action.'
     )
     sys.stdout.write(json.dumps({"decision": "block", "reason": reason}, separators=(",", ":")))
     sys.stderr.write(reason)
