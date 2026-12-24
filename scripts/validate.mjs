@@ -55,8 +55,9 @@ if (existsSync(hooksPath)) {
     for (const [event, groups] of Object.entries(hooks)) {
       check(Array.isArray(groups), `hooks.json ${event} is an array of matcher groups`);
       for (const h of (Array.isArray(groups) ? groups : []).flatMap((g) => g.hooks ?? [])) {
-        const script = h.command?.match(/\/(hooks\/[\w.-]+)/)?.[1];
-        if (script) check(existsSync(join(root, script)), `hooks.json ${event} script ${script} exists`);
+        for (const m of h.command?.matchAll(/\/(hooks\/[\w.-]+)/g) ?? []) {
+          check(existsSync(join(root, m[1])), `hooks.json ${event} script ${m[1]} exists`);
+        }
       }
     }
   } catch (e) {

@@ -20,7 +20,7 @@ remote-branch deletion is always a separate gated question (default: no).
 ## 1. Inventory
 
 ```bash
-python3 "$WT" status --all ~/Development --json
+python3 "$WT" status --all ~/Development --json   # or python / py -3 where python3 isn't usable
 ```
 
 (`$WT` = the `worktree` skill's `wt.py`.) `wt status` makes no network calls —

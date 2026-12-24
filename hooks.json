@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/approval-gate.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/approval-gate.py\"",
           "timeout": 5
         }
       ]
@@ -15,7 +15,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 3
         }
       ]
@@ -27,7 +27,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/approval-gate.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/approval-gate.py\"",
           "timeout": 5
         }
       ]
@@ -37,7 +37,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 3
         }
       ]
@@ -49,7 +49,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 5
         }
       ]
@@ -61,7 +61,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 3
         }
       ]
@@ -73,7 +73,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 3
         }
       ]
@@ -85,7 +85,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "python3 \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/worktrees.py\"",
           "timeout": 2
         }
       ]
