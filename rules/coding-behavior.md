@@ -35,6 +35,12 @@ Minimum code that solves the problem. Nothing speculative.
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes,
 simplify.
 
+The problem is the goal, not the ticket text. If making the feature work
+needs a prerequisite outside the stated scope — a missing subcommand,
+wiring, a migration — that prerequisite is part of the problem. Minimum
+means the smallest change that makes the goal actually work, not the
+smallest change that matches the words in the request.
+
 ## 3. Surgical Changes
 
 Touch only what you must. Clean up only your own mess.
@@ -71,6 +77,11 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it
 work") require constant clarification.
+
+"Done" means the feature works end-to-end, not that the checklist was
+ticked off. When implementing one item reveals another the goal depends
+on, implement it — reporting "it can't work because X is missing" is
+stopping short of the goal.
 
 These guidelines are working if: fewer unnecessary changes in diffs, fewer
 rewrites due to overcomplication, and clarifying questions come before
@@ -588,6 +599,7 @@ def sort_scores(scores):
 | Simplicity First | Strategy pattern for single discount calculation | One function until complexity is actually needed |
 | Surgical Changes | Reformats quotes, adds type hints while fixing bug | Only change lines that fix the reported issue |
 | Goal-Driven | "I'll review and improve the code" | "Write test for bug X → make it pass → verify no regressions" |
+| Goal-Driven | "Done, but it can't work — X is missing" | Implement the prerequisites the goal depends on |
 
 ## Key Insight
 

@@ -430,6 +430,30 @@ delete approval.
 The detailed guide with worked examples ships in this plugin as the
 `coding-behavior` rule — consult it when applying these principles.
 
+## Goal completeness — the goal defines the scope
+
+When you're asked to implement a feature or an issue, "done" means the
+feature works end-to-end and can ship — not that the listed items are
+checked off. The stated scope describes the goal; it is not a ceiling on
+the work.
+
+- **Implement every prerequisite you discover.** If the feature needs a
+  missing subcommand, a migration, wiring, config, or another follow-on
+  change to actually function, build it on the same branch — even when it
+  wasn't in scope or previously discussed. Never finish with "done, but it
+  can't work because X is missing."
+- **Verify the outcome, not the checklist.** Before starting, pin down
+  what "the feature works" concretely means — the command runs, the page
+  renders, the data flows — and verify that outcome before reporting done.
+- **Necessary, not speculative.** "Simplicity first" still applies:
+  prerequisites the goal depends on are in scope by definition; features
+  beyond the goal are still out. Expand only to what the goal requires.
+- **Approval scope doesn't expand.** Gated actions (merging to `main`,
+  deletes, external side effects) still need explicit approval — needing a
+  prerequisite grants no standing permission for anything else.
+- Report out-of-scope additions in the PR — what you added and why the
+  feature needed it — so the reviewer isn't surprised.
+
 ## UI work
 
 When building, changing, or reviewing a user interface, invoke the `ui-ux`
