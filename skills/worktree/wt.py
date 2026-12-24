@@ -14,6 +14,14 @@ import sys
 import time
 from pathlib import Path
 
+# Windows consoles can run a legacy code page (cp1252): an unencodable
+# character in our output -- or git's -- must never crash a finished step.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except AttributeError:
+        pass
+
 FAST = 10   # seconds; local git ops
 SLOW = 60   # seconds; fetch/push/submodule
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -88,9 +96,9 @@ def merge_in_progress(wt):
 
 def require_clean(wt):
     if git(wt, "status", "--porcelain").stdout.strip():
-        raise WtError(f"{wt} has uncommitted or untracked changes — commit or stash first")
+        raise WtError(f"{wt} has uncommitted or untracked changes -- commit or stash first")
     if merge_in_progress(wt):
-        raise WtError(f"{wt} has a merge/rebase in progress — finish or abort it first")
+        raise WtError(f"{wt} has a merge/rebase in progress -- finish or abort it first")
 
 
 def resolve_worktree(path_arg):
@@ -192,11 +200,11 @@ def cmd_new(args):
         if line.startswith("worktree ")
     }
     if path.exists() or str(path) in registered:
-        raise WtError(f"{path} exists; it may belong to another session — ask the user")
+        raise WtError(f"{path} exists; it may belong to another session -- ask the user")
     if git(repo, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}", ok=(0, 1)).returncode == 0:
-        raise WtError(f"branch {branch} already exists locally; it may belong to another session — ask the user")
+        raise WtError(f"branch {branch} already exists locally; it may belong to another session -- ask the user")
     if git(repo, "ls-remote", "--heads", "origin", branch, timeout=SLOW).stdout.strip():
-        raise WtError(f"branch {branch} already exists on origin; it may belong to another session — ask the user")
+        raise WtError(f"branch {branch} already exists on origin; it may belong to another session -- ask the user")
 
     git(repo, "branch", "--no-track", branch, "origin/main")
     try:
@@ -228,7 +236,7 @@ def cmd_merge_dev(args):
         restore_branch(wt, branch)
         raise
     print(f"WT_MERGED_DEV {sha}")
-    print(f"Merged {branch} into dev and pushed (HEAD:dev → {sha[:12]}); still on {branch}.")
+    print(f"Merged {branch} into dev and pushed (HEAD:dev -> {sha[:12]}); still on {branch}.")
 
 
 def cmd_done(args):
@@ -318,7 +326,7 @@ def worktree_list(repo):
     entries, cur = [], {}
     for line in git(repo, "worktree", "list", "--porcelain").stdout.splitlines() + [""]:
         if line.startswith("worktree "):
-            cur = {"path": line.split(maxsplit=1)[1]}
+            cur = {"path": str(Path(line.split(maxsplit=1)[1]))}
             entries.append(cur)
         elif line.startswith("branch "):
             cur["branch"] = line.split(maxsplit=1)[1]
@@ -402,7 +410,7 @@ def main():
     p.add_argument("--path")
     p.set_defaults(f=cmd_merge_dev)
 
-    p = sub.add_parser("done", help="retire a worktree (approval required — see SKILL.md)")
+    p = sub.add_parser("done", help="retire a worktree (approval required -- see SKILL.md)")
     p.add_argument("--path")
     p.add_argument("--delete-branch", action="store_true")
     p.add_argument("--sync-dev", action="store_true",

@@ -28,7 +28,7 @@ def run(payload, env_extra=None):
     env["PLUGIN_DATA"] = str(PLUGIN_DATA)
     env.update(env_extra or {})
     return subprocess.run(
-        ["python3", str(HOOK)],
+        [sys.executable, str(HOOK)],
         input=json.dumps(payload),
         env=env, text=True, capture_output=True, check=False,
     )
@@ -193,10 +193,10 @@ try:
     expect_exit("healthy upstream does not nudge", p, 0)
 
     p = run({"hook_event_name": "Stop", "session_id": "noclaim", "prompt_id": "p9"})
-    expect_exit("no claim file → stop exits 0", p, 0)
+    expect_exit("no claim file -> stop exits 0", p, 0)
 
     p = run({"hook_event_name": "Stop", "session_id": SID})  # malformed-ish
-    expect_exit("missing fields → stop exits 0", p, 0)
+    expect_exit("missing fields -> stop exits 0", p, 0)
 
     # --- SessionStart: stale foreign claims ---
     foreign_wt = str(WT_BASE / "old-orphan")

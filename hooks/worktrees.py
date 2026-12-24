@@ -26,6 +26,14 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Windows consoles can run a legacy code page (cp1252): an unencodable
+# character must never crash the block/nudge path.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except AttributeError:
+        pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     from _common import approved_this_turn
@@ -41,7 +49,7 @@ STATE_DIR = (
     if os.environ.get("MW_WORKTREE_STATE_DIR")
     else Path.home() / ".local/state/morgan-wilkinson-skills/worktrees"
 )
-SENTINEL = re.compile(r"^WT_(CREATED|REMOVED) (\S+)$", re.M)
+SENTINEL = re.compile(r"^WT_(CREATED|REMOVED) (\S[^\r\n]*)", re.M)
 # git writes the guard cares about (kept narrow: git only, per plan D9).
 GIT_WRITES = {"commit", "merge", "rebase", "reset", "pull", "cherry-pick", "revert", "am", "stash"}
 GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--exec-path"}
@@ -136,6 +144,7 @@ def bind_worktree(claim, path):
 def handle_post_tool_use(payload, claim):
     out = (payload.get("tool_response") or {}).get("output") or ""
     for kind, path in SENTINEL.findall(out):
+        path = path.rstrip()
         if kind == "CREATED":
             bind_worktree(claim, path)
         else:
@@ -267,7 +276,7 @@ def handle_pre_tool_use(payload, claim):
                 f"Blocked by morgan-wilkinson-skills worktree guard: this targets the primary "
                 f"checkout of {repo}, and this session holds worktree {claimed[repo]} for it. "
                 f"Use the worktree as `workdir` (and edit paths under it), or ask the user "
-                f"if they want main-checkout work — an affirmative reply in this turn allows it."
+                f"if they want main-checkout work -- an affirmative reply in this turn allows it."
             )
 
 
@@ -292,9 +301,9 @@ def handle_stop(payload, claim):
         if prompt_id:
             claim.setdefault("nudged_prompt_ids", []).append(prompt_id)
         save_claim(claim)
-        items = "; ".join(f"branch {b} → worktree {p}" for b, p in gone)
+        items = "; ".join(f"branch {b} -> worktree {p}" for b, p in gone)
         block(
-            f"Worktree branch(es) no longer exist on origin — the PR was merged or closed ({items}). "
+            f"Worktree branch(es) no longer exist on origin -- the PR was merged or closed ({items}). "
             "Tell the user the worktree remains and ask whether to remove it (`wt done`). "
             "Do not remove it unasked."
         )
