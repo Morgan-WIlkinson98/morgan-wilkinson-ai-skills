@@ -30,7 +30,7 @@ def g(*args, cwd=None):
 
 
 def wt(*args, cwd=None):
-    return run("python3", str(WT), *args, cwd=cwd)
+    return run(sys.executable, str(WT), *args, cwd=cwd)
 
 
 def expect(name, cond):
