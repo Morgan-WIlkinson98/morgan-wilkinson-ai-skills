@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#50](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/50)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#51](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/51) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/51/files)
 
 **What changed:** `wt.py` and both hooks reconfigure stdout/stderr with `errors="replace"` and use ASCII punctuation in printed strings, so a status print can never crash a finished step on a legacy-code-page console (cp1252). The worktrees hook's `WT_CREATED`/`WT_REMOVED` sentinel regex now captures paths containing spaces — on machines whose profile path has a space it previously truncated at the first space and never bound a worktree. `wt status --json` emits native paths (git's forward slashes were leaking into comparisons). Test scripts invoke the hook under `sys.executable` instead of a hardcoded `python3`, so they run on machines without a `python3` alias.
 
