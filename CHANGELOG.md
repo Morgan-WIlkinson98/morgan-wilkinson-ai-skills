@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#52](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/52)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#53](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/53) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/53/files)
 
 **What changed:** Every `hooks.json` command now invokes its script via a new `hooks/run-py.sh` launcher, which probes `python3`, `python`, then `py -3` by actually executing a trivial Python command — not `command -v`, which the Microsoft Store `python3` stub passes — and caches the winner. A `.gitattributes` keeps `*.sh` at LF so `sh` can't choke on CRLF checkouts. `scripts/validate.mjs` verifies every script path a command references, and the README, deployment checklist, and skills document the fallback.
 
