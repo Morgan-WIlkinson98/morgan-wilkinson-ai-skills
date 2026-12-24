@@ -21,6 +21,14 @@ WT="${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/skills/worktree/wt.py"
 python3 "$WT" <subcommand>
 ```
 
+If `python3` isn't usable (a Windows machine with only `python` or the `py`
+launcher, or the Microsoft Store `python3` stub), run it through the
+plugin's launcher instead — it probes all three for a real interpreter:
+
+```bash
+sh "${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh" "$WT" <subcommand>
+```
+
 ## `wt new <issue> <slug>` — start commit-bound work
 
 Run once, right after creating the GitHub issue and before the first edit:
