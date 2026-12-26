@@ -95,6 +95,32 @@ if (existsSync(rulesDir)) {
   }
 }
 
+// --- Changelog ---
+const changelogPath = join(root, 'CHANGELOG.md');
+if (existsSync(changelogPath)) {
+  const cl = readFileSync(changelogPath, 'utf8');
+  check(
+    !/^(?:<{7}|={7}|>{7})(?:\s|$)/m.test(cl),
+    'CHANGELOG.md has no merge-conflict markers'
+  );
+  const targetsMain =
+    process.env.GITHUB_BASE_REF === 'main' || process.env.GITHUB_REF_NAME === 'main';
+  if (targetsMain) {
+    check(
+      !/\[#<n>\]|\/pull\/<n>\b/.test(cl),
+      'CHANGELOG.md has no unresolved #<n> PR placeholders'
+    );
+    const unreleasedDir = join(root, 'changelog', 'unreleased');
+    const pending = existsSync(unreleasedDir)
+      ? readdirSync(unreleasedDir).filter((f) => f.endsWith('.md') && !f.startsWith('.'))
+      : [];
+    check(
+      pending.length === 0,
+      `changelog/unreleased/ has no uncompiled entries (${pending.join(', ') || 'clean'})`
+    );
+  }
+}
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);

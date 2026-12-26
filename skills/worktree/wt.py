@@ -247,15 +247,31 @@ def cmd_done(args):
         raise WtError(f"--delete-branch needs this worktree's own feature branch checked out, got {branch or 'detached HEAD'!r}")
     if args.sync_dev and not branch:
         raise WtError("--sync-dev needs the feature branch checked out")
+    head = git(wt, "rev-parse", "HEAD").stdout.strip()
+    pre_upstream = (
+        git(wt, "rev-parse", "--verify", "-q", f"{branch}@{{upstream}}", ok=(0, 1)).stdout.strip()
+        if branch
+        else ""
+    )
+    pre_pushed = bool(
+        pre_upstream
+        and git(wt, "merge-base", "--is-ancestor", head, pre_upstream, ok=(0, 1)).returncode == 0
+    )
     try:
         git(repo, "fetch", "--all", "--prune", timeout=SLOW)
     except WtError as e:
         print(f"warning: fetch failed, remote state may be stale: {e}", file=sys.stderr)
 
     require_clean(wt)
-    head = git(wt, "rev-parse", "HEAD").stdout.strip()
     if not git(wt, "branch", "-r", "--contains", head, ok=(0, 1)).stdout.strip():
-        if args.allow_unpushed_pr_head != head:
+        track = (
+            git(wt, "for-each-ref", "--format=%(upstream:track)", f"refs/heads/{branch}", ok=(0, 1)).stdout.strip()
+            if branch
+            else ""
+        )
+        if args.allow_unpushed_pr_head != head and not (
+            args.sync_dev and track == "[gone]" and pre_pushed
+        ):
             raise WtError(
                 f"HEAD {head[:12]} is not on any remote ref. If it is the head of an open or "
                 f"merged PR, verify with gh and re-run with --allow-unpushed-pr-head {head}"
