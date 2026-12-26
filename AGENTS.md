@@ -283,6 +283,9 @@ command to get around it.
 
 Every repo keeps `CHANGELOG.md` plus a `changelog/unreleased/` folder. Invoke
 the `changelog` skill for the templates and exact procedures.
+Entries follow the skill's strict format, checked by `changelog.py check`,
+and the body of every PR to `main` is rendered from them by
+`changelog.py pr-body`.
 
 - If the repo has no changelog, create it from the skill's templates.
 - Every feature, fix, or user-visible change adds exactly one entry file,

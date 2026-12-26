@@ -26,3 +26,6 @@ jobs:
 
       - name: Test wt script
         run: python3 scripts/test-wt.py
+
+      - name: Test changelog script
+        run: python3 scripts/test-changelog.py

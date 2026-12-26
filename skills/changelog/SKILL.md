@@ -34,6 +34,11 @@ Create on the current feature branch, as part of the first change that needs an 
 3. The PR to `main` does not exist while the entry is Pending, so the entry has no PR link. The compile adds the PR and Files changed links once the PR is opened.
 4. If the branch's scope changes, update the entry before merging into `dev` or opening the PR — the entry must describe what the branch actually does.
 5. All links must be clickable: issue, commit, and PR links are full `https://github.com/<owner>/<repo>/...` URLs (GitHub does not autolink `#41` inside `.md` files).
+6. The entry must satisfy the strict format in section 4. Validate it before every `wt merge-dev` and before compiling — the command checks the committed branch (`HEAD`), not uncommitted files, and must pass:
+   ```bash
+   CL="${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/skills/changelog/changelog.py"
+   python3 "$CL" check --mode pending        # run in the worktree
+   ```
 
 `Type` is one of: `Feature`, `Fix`, `Change`, `Removal`, `Security`.
 
@@ -68,7 +73,52 @@ When the pre-flight check in AGENTS.md finds uncommitted, untracked, unpushed, o
 
 ## Why
 <The problem this solves or the reason for the change.>
+
+## Approach
+<Optional. Key implementation decisions and alternatives rejected.>
+
+## How to test
+<Exact steps or commands, the expected result, and any links or test data.>
+
+## Review focus
+<Optional. Risky, subtle, or uncertain parts a reviewer should look at.>
 ```
+
+### Entry format (strict)
+
+`changelog.py check` enforces exactly these rules; an entry that breaks one is invalid.
+
+**File name.** `<yyyy-mm-dd>-<issue>-<slug>.md`, or `<yyyy-mm-dd>-<slug>.md` when there is no issue. The date is a real calendar date. `<issue>` is digits. `<slug>` is lowercase letters and digits in hyphen-separated groups (`[a-z0-9]+(-[a-z0-9]+)*`).
+
+**Lines 1–7.** Exactly, in this order (trailing whitespace and CRLF line endings are ignored):
+
+1. `# <title>` — a non-empty, single-line title.
+2. blank
+3. `- **Status:** Pending`
+4. `- **Type:** <Feature|Fix|Change|Removal|Security>`
+5. `- **Issue:** [#<n>](https://github.com/<owner>/<repo>/issues/<n>)` with the same `<n>` in the text and the URL, or `- **Issue:** none`. The file name's `<issue>` segment equals `<n>`, and is absent when the issue is `none`.
+6. ``- **Branch:** `feature/<name>` `` — the feature branch the entry belongs to. No other field lines (a `Pull request` line is added only by the compile).
+7. blank
+
+**Sections.** After line 7 only `## ` sections, in this order:
+
+| Section | Required | Content |
+|---|---|---|
+| `## What changed` | yes | one paragraph — no blank lines, no lists (it compiles to one line) |
+| `## Why` | yes | one paragraph — same rule |
+| `## Approach` | no | any Markdown |
+| `## How to test` | yes, for entries dated 2026-12-26 or later | any Markdown |
+| `## Review focus` | no | any Markdown |
+
+No other `## ` headings, no duplicates, no empty sections, no second `# ` heading. Headings inside fenced code blocks are content, not sections; `###` and deeper headings are allowed inside sections.
+
+**Branch ownership.** A branch's own entries are the files *added* under `changelog/unreleased/` between the merge base with `main` and the branch head (`git diff --no-renames --diff-filter=A`). Entries that already exist at the merge base — including stale Pending entries left on `main` — belong to other branches and are never counted.
+
+- A `feature/[<issue>-]<slug>` branch owns **exactly one** entry. Its `Branch` line equals the branch name, the branch's `<slug>` equals the file name's `<slug>`, and when the branch name has an `<issue>` segment it equals the file name's.
+- A `release/<yyyy-mm-dd>[-<n>]` branch owns **one or more** entries — one per feature merged into it; each keeps its feature branch in its `Branch` line, and that feature branch name must match its file name by the same rule.
+- Entries are valid only on `feature/*` and `release/*` branches.
+
+**Modes.** `check --mode pending` validates the owned entries still in `changelog/unreleased/`. `check --mode shipped` validates a compiled branch: each owned entry was added and later deleted in a regular (non-merge) commit, its last version before deletion passes the rules above, and the branch adds a matching compiled block to `CHANGELOG.md` — heading `### <file-name date> — <title>`, the Status/Type/Issue lines, a `Pull request` line whose three numbers are all the `<n>` placeholder or the PR number (`--pr`), and `**What changed:**`/`**Why:**` text equal to the entry's sections (whitespace-normalized). `--mode auto` (the default) picks pending when owned entries remain, otherwise shipped.
 
 ## 5. `CHANGELOG.md` template
 
@@ -111,7 +161,7 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 
 **Compile on the shipped branch**
 
-1. If `changelog/unreleased/` has no entry files, tell the user there is nothing to ship and stop.
+1. If `changelog/unreleased/` has no entry files, tell the user there is nothing to ship and stop. Run `python3 "$CL" check --mode pending` (section 2); if it fails, fix the entries before compiling. After the compile commit, `python3 "$CL" check --mode shipped` must pass.
 2. Archive first: if `CHANGELOG.md` contains a `## <yyyy>` section older than the current year, move that whole section into `docs/changelog/<yyyy>.md` (title `# Changelog — <yyyy>`), and update the **Archives** line with a link to it, newest year first.
 3. Ensure a `## <current yyyy>` section exists directly below the header.
 4. Process the entry files on this branch in ascending file-name order. Insert each one at the top of the current year section in the compiled format, so the newest entry ends up first, with `<n>` as the placeholder PR number.
@@ -139,3 +189,34 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 4. If the session's worktree is gone and the session itself is over, nothing remains to clean — GitHub removed the remote branch on merge. Then run the repo's `docs/DEPLOYMENT-CHECKLIST.md` if it has one.
 
 Never push to `main` directly, merge `dev` into `main`, or bypass branch protection.
+
+## 7. PR body — rendered from the entries
+
+Every PR to `main` uses the body that `changelog.py pr-body` renders from the branch's own entries, so every PR has the same structure. Render it after the compile (it reads the entries from the branch history) and pass it to `gh pr create --body-file`:
+
+```bash
+python3 "$CL" pr-body > /tmp/pr-body.md     # run in the worktree
+```
+
+The rendered body is the PR description required by AGENTS.md ("Pull requests"). After the PR exists, re-render with `--pr <n>` and update the description together with the placeholder replacement (`gh pr edit <n> --body-file …`). Add screenshots or extra notes below the rendered body; never rewrite the rendered sections by hand — fix the entry instead.
+
+**Feature branch** (one entry):
+
+| Section | Source |
+|---|---|
+| `## Summary` | `## What changed` |
+| `## Why` | `## Why`, then `Closes #<n>` (or `Closes <owner>/<repo>#<n>` for an issue in another repo) when the entry has an issue |
+| `## Approach` | `## Approach` — omitted when the entry has none |
+| `## How to test` | `## How to test` |
+| `## Review focus` | `## Review focus` — omitted when the entry has none |
+| `## Changelog` | the compiled block (section 5) without its Status line |
+| `## Checklist` | fixed: tests, docs, migrations/rollback, security/permissions — unchecked boxes |
+
+**Release branch** (several entries, in file-name order): `## Summary` lists `- **<title>** — <What changed>` per feature; `## Features` has one `### <title>` per feature with `#### Why` (plus `Closes …`), `#### Approach`, `#### How to test`, `#### Review focus`; `## Changelog` inlines every compiled block without its Status line; then `## Checklist`.
+
+## 8. CI check in each repo
+
+Agent hooks only run in agent sessions, so each repo also checks PRs in CI. Install (the `adopt-standards` skill does this):
+
+- `skills/changelog/changelog.py` → `.github/scripts/changelog.py` (a vendored copy — CI never downloads code at run time; re-copy to update).
+- `skills/changelog/changelog-entry.yml` → `.github/workflows/changelog-entry.yml`. It runs `changelog.py check --mode shipped --pr <n>` on every PR to `main`. The `skip-changelog` label skips it, for PRs that genuinely carry no change entry (for example dependency bots).
