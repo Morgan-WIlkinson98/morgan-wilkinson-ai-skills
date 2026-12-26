@@ -83,8 +83,8 @@ Requires a working Python 3.9+ interpreter on `PATH`. Every hook command launche
 
 ## CI
 
-- **Validate plugin** (`.github/workflows/validate.yml`) — on pushes to `main` and `dev` and every pull request: verifies `plugin.json` parses and has a valid `name`, `AGENTS.md` exists, `hooks.json` parses and its referenced scripts exist, every `skills/*/SKILL.md` has `name` + `description` frontmatter, and every `rules/*.md` has `trigger` + `description` frontmatter; then runs the approval-gate, worktrees-hook, and `wt` tests.
-- **Check diagrams** (`.github/workflows/diagrams.yml`) — on pull requests and pushes to `main` and `dev` that touch `docs/diagrams/`: installs `d2` pinned to `v0.9.0` (SHA-256 verified), re-renders every `.d2` to `.svg`, and fails if the committed `.svg` files differ. It never pushes, so it works with the protected `main` branch.
+- **Validate plugin** (`.github/workflows/validate.yml`) — on pushes to `main` and every pull request: verifies `plugin.json` parses and has a valid `name`, `AGENTS.md` exists, `hooks.json` parses and its referenced scripts exist, every `skills/*/SKILL.md` has `name` + `description` frontmatter, and every `rules/*.md` has `trigger` + `description` frontmatter; then runs the approval-gate, worktrees-hook, and `wt` tests.
+- **Check diagrams** (`.github/workflows/diagrams.yml`) — on pull requests and pushes to `main` that touch `docs/diagrams/`: installs `d2` pinned to `v0.9.0` (SHA-256 verified), re-renders every `.d2` to `.svg`, and fails if the committed `.svg` files differ. It never pushes, so it works with the protected `main` branch.
 
 ## Development
 
