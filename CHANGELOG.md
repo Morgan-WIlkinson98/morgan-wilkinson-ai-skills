@@ -51,6 +51,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 **Why:** A session finished an issue's listed items but left the feature non-functional — it couldn't serve episodes because a required subcommand was missing. Reporting a gap is not done; the goal defines the scope.
 
+### 2026-12-23 — Add game-project-plan skill
+
+- **Status:** Approved
+- **Type:** Feature
+- **Issue:** [#46](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/46)
+- **Pull request:** [#47](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/47) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/47/files)
+
+**What changed:** Added the `game-project-plan` skill (`skills/game-project-plan/SKILL.md` plus seven progressive-disclosure guides) for turning a game idea into a complete Game Project Plan covering vision and design pillars, core/session/meta loops, character/world/scene design, player acquisition, retention psychology and ethical economy, platform-specific native features (Steam/PC/Deck, iOS, Android, PS5, Xbox, Switch/Switch 2, Web, or General/Cross-Platform), production roadmap, and an optional technical architecture plan.
+
+**Why:** Provide a reusable, theory-grounded workflow for refining raw game concepts into cohesive, platform-aware project plans that address both attracting players and keeping them coming back.
+
 ### 2026-12-23 — Add install-cleanup and beta-removal rules
 
 - **Status:** Approved

@@ -24,7 +24,7 @@ Read this file fully. Then load the detailed guides in `guides/` as you work thr
 
 ## 2. Interactive workflow
 
-Follow these steps in order. Adapt depth to the user's input — if they give a one-sentence idea, run a tight discovery pass first; if they bring a detailed pitch, skip questions already answered and focus on sharpening gaps.
+For a new game project plan, follow these steps in order — if the user gives a one-sentence idea, run a tight discovery pass first; if they bring a detailed pitch, skip questions already answered and focus on sharpening gaps. For a focused refinement of an existing plan (e.g., retention loop or platform adaptation), run only the relevant steps and update those sections rather than rewriting the whole plan.
 
 1. **Intake & Discovery.** Read the user's idea and identify:
    - What is known vs. what is open (core fantasy, genre, target platform(s), session length, solo/multiplayer, scope/team size, whether they also want a Technical Plan).
@@ -76,17 +76,17 @@ Use this outline for the exported plan. Drop or condense subsections only when t
 - **Difficulty, Flow Curve & Accessibility**
 - **Onboarding & First 5 Minutes (FTUE):** <Invisible tutorial beats, first "aha!" moment>
 
-## 3. World, Narrative & Scene Design
-- **Premise, Setting & Tone**
+## 3. World, Narrative & Scene / Stage Design
+- **Premise, Setting & Tone** (or Fantasy & Atmosphere for abstract/arcade/sports games)
 - **Ludonarrative Harmony:** <How mechanics reinforce theme>
 - **Environmental Storytelling & Affordance Language:** <Cultural/inferred visual rules>
-- **Scene & Level Design:** <Kishōtenketsu 4-step structure, sightlines, landmarks, pacing curve, biome/scene catalog>
+- **Scene / Stage Design (Genre-Adapted):** <Kishōtenketsu 4-step pacing; spatial sightlines/landmarks OR board/table/workspace focal hierarchy; scene/stage catalog>
 - **Visual Direction & Audio / Soundscape Plan**
 
-## 4. Character & Entity Design
-- **Protagonist / Player Avatar:** <Silhouette, shape language, kit, progression, personality>
-- **Key NPCs / Allies** (if applicable)
-- **Antagonists, Enemies & Hazards:** <Role matrix, shape contrast, attack telegraphing, counterplay>
+## 4. Character, Cast & Entity Design (Genre-Adapted)
+- **Player Avatar / Core Piece / Faction:** <Silhouette, shape language, kit/stats, progression, identity>
+- **Key NPCs, Companions or Townsfolk** (if applicable)
+- **Opponents, Enemies, Hazards, Cards, Units or Puzzle Pieces:** <Genre-appropriate role matrix, visual contrast, state/intent telegraphing, interaction/counterplay>
 
 ## 5. Attracting Players (Acquisition & Marketability)
 - **The Hook & 3-Second GIF Test:** <Visual moment that sells the game without sound>
@@ -128,7 +128,7 @@ A Game Project Plan is complete only when all of these hold:
 - [ ] **3–5 crisp Design Pillars** exist and actually constrain scope (not vague platitudes like "fun" or "high quality").
 - [ ] **Core, Session, and Meta loops** are concrete and connected — a reader can trace what the player does in second 10, minute 10, and day 10.
 - [ ] **Character, world, and scene design** tie visual/spatial choices (silhouette, shape language, affordances, Kishōtenketsu) directly to gameplay.
-- [ ] **Acquisition strategy** passes the 3-second GIF test and matches real storefront mechanics for the target platform(s).
+- [ ] **Acquisition strategy** defines a concrete 3-second visual hook (GIF-test target to validate in Vertical Slice) and matches real storefront mechanics for the target platform(s).
 - [ ] **Retention strategy** explicitly covers First 5 Min, D1, D7, D30, and Elder Game using SDT/PENS and White Hat motivation — with zero predatory dark patterns.
 - [ ] **Platform strategy** either deeply exploits the user's named platform(s) or provides a clear cross-platform architecture + recommended lead platform.
 - [ ] **Scope is realistic**: MVP, Target, and Stretch are separated, and top risks have concrete mitigations and playtest hypotheses.
