@@ -119,7 +119,7 @@ def detect_gh_pr_action(command):
                 if t.startswith("--base="):
                     base = t.split("=", 1)[1]
                 elif t.startswith("-B") and len(t) > 2:
-                    base = t[2:]
+                    base = t[2:].removeprefix("=")
                 elif t in ("-H", "--head") and i + 1 < len(rest):
                     head = rest[i + 1]
                     i += 2
@@ -127,7 +127,7 @@ def detect_gh_pr_action(command):
                 elif t.startswith("--head="):
                     head = t.split("=", 1)[1]
                 elif t.startswith("-H") and len(t) > 2:
-                    head = t[2:]
+                    head = t[2:].removeprefix("=")
                 i += 1
             if base is not None and base not in MAIN_BRANCHES:
                 continue
