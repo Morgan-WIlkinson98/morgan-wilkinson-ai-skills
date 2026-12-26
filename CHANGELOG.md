@@ -7,6 +7,17 @@ Changes merged to `main`, newest first. Changes still in progress are in
 
 ## 2026
 
+### 2026-12-25 — Make changelog entries strict and render PR bodies from them
+
+- **Status:** Approved
+- **Type:** Feature
+- **Issue:** [#58](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/58)
+- **Pull request:** [#59](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/59) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/59/files)
+
+**What changed:** The changelog skill now defines a strict, machine-checkable entry format (file name, field lines, ordered sections including a required How to test), identifies a branch's own entries by what it added since the merge base with main, and ships `changelog.py` to check entries and render every PR body to main from them, plus a CI workflow template that repos install through adopt-standards.
+
+**Why:** The one-entry-per-branch rule was prose only: an audit of 23 live feature branches found branches with no entry, entries belonging to other issues, and stale Pending entries on main that every new branch inherits, and entries lacked the testing content PR descriptions need, so PR bodies could not be generated from them.
+
 ### 2026-12-25 — Close the changelog lifecycle to prevent orphaned entries
 
 - **Status:** Approved
