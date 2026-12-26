@@ -6,7 +6,10 @@
 #   - on `gh pr merge`: `CHANGELOG.md` still contains `#<n>` or `/pull/<n>`
 #     placeholders (allowed on `gh pr create`, since the PR number is filled
 #     in immediately after PR creation).
-# No network, no gh; git lookup has a <=2s timeout. Fail-open on internal errors.
+# When `--head <ref>` (create) or a branch ref positional arg (merge) resolves
+# in git, inspects that ref's tree instead of the current checkout so running
+# from a clean `main` checkout cannot bypass the gate.
+# No network, no gh; git lookups have a <=2s timeout. Fail-open on internal errors.
 import json
 import os
 import re
@@ -27,6 +30,7 @@ CD_PREFIX = re.compile(r"^\s*cd\s+(\"([^\"]+)\"|'([^']+)'|(\S+))\s*&&")
 CONFLICT_MARKER = re.compile(r"^(?:<{7}|={7}|>{7})(?:\s|$)")
 PR_PLACEHOLDER = re.compile(r"\[#<n>\]|/pull/<n>\b")
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+MERGE_VALUE_FLAGS = {"-R", "--repo", "-t", "--subject", "-b", "--body", "-F", "--body-file", "--match-head-commit", "--author-email"}
 
 
 def split_segments(command):
@@ -80,8 +84,8 @@ def split_segments(command):
 
 
 def detect_gh_pr_action(command):
-    # Returns ("create" | "merge") if the command invokes `gh pr create`
-    # targeting main/master (or default base) or `gh pr merge`, else None.
+    # Returns (action, target_ref) where action is "create" or "merge" and
+    # target_ref is an optional branch/ref argument, or None.
     for seg in split_segments(command):
         seg = seg.strip()
         if not seg:
@@ -104,6 +108,7 @@ def detect_gh_pr_action(command):
             continue
         if subcmd == "create":
             base = None
+            head = None
             i = 0
             while i < len(rest):
                 t = rest[i]
@@ -113,11 +118,34 @@ def detect_gh_pr_action(command):
                     continue
                 if t.startswith("--base="):
                     base = t.split("=", 1)[1]
+                elif t in ("-H", "--head") and i + 1 < len(rest):
+                    head = rest[i + 1]
+                    i += 2
+                    continue
+                elif t.startswith("--head="):
+                    head = t.split("=", 1)[1]
                 i += 1
             if base is not None and base not in MAIN_BRANCHES:
                 continue
-            return "create"
-        return "merge"
+            return ("create", head)
+
+        target = None
+        i = 0
+        while i < len(rest):
+            t = rest[i]
+            if t == "--":
+                if i + 1 < len(rest):
+                    target = rest[i + 1]
+                break
+            if t in MERGE_VALUE_FLAGS:
+                i += 2
+                continue
+            if t.startswith("-"):
+                i += 1
+                continue
+            target = t
+            break
+        return ("merge", target)
     return None
 
 
@@ -131,41 +159,42 @@ def resolve_start_dir(command, tool_input, payload):
     return tool_input.get("workdir") or payload.get("cwd") or os.getcwd()
 
 
-def repo_root(start_dir):
+def run_git(cwd, *args):
     try:
-        res = subprocess.run(
-            ["git", "-C", start_dir, "rev-parse", "--show-toplevel"],
+        return subprocess.run(
+            ["git", "-C", str(cwd), *args],
             capture_output=True,
             text=True,
             timeout=GIT_TIMEOUT,
         )
-        if res.returncode == 0 and res.stdout.strip():
-            return Path(res.stdout.strip())
     except Exception:
-        pass
+        return None
+
+
+def repo_root(start_dir):
+    res = run_git(start_dir, "rev-parse", "--show-toplevel")
+    if res and res.returncode == 0 and res.stdout.strip():
+        return Path(res.stdout.strip())
     return None
 
 
-def check_changelog(root, action):
-    changelog = root / "CHANGELOG.md"
-    unreleased = root / "changelog" / "unreleased"
-    if not changelog.exists() and not unreleased.is_dir():
-        return []
+def resolve_git_ref(root, target_ref):
+    if not target_ref or target_ref.isdigit() or target_ref.startswith("http"):
+        return None
+    for candidate in (target_ref, f"origin/{target_ref}"):
+        res = run_git(root, "rev-parse", "--verify", "-q", f"{candidate}^{{commit}}")
+        if res and res.returncode == 0 and res.stdout.strip():
+            return candidate
+    return None
 
+
+def check_changelog_text(text, pending, action):
     problems = []
-    if unreleased.is_dir():
-        pending = sorted(
-            p.name
-            for p in unreleased.iterdir()
-            if p.is_file() and p.name.endswith(".md") and not p.name.startswith(".")
+    if pending:
+        problems.append(
+            f"uncompiled changelog entry file(s) still in changelog/unreleased/: {', '.join(pending)}"
         )
-        if pending:
-            problems.append(
-                f"uncompiled changelog entry file(s) still in changelog/unreleased/: {', '.join(pending)}"
-            )
-
-    if changelog.is_file():
-        text = changelog.read_text(encoding="utf-8", errors="replace")
+    if text is not None:
         conflict_lines = [
             str(idx)
             for idx, line in enumerate(text.splitlines(), 1)
@@ -179,8 +208,43 @@ def check_changelog(root, action):
             problems.append(
                 "CHANGELOG.md still contains unresolved PR placeholder (#<n> or /pull/<n>)"
             )
-
     return problems
+
+
+def check_changelog_ref(root, ref, action):
+    cl_res = run_git(root, "show", f"{ref}:CHANGELOG.md")
+    cl_text = cl_res.stdout if cl_res and cl_res.returncode == 0 else None
+    ls_res = run_git(root, "ls-tree", "--name-only", ref, "changelog/unreleased/")
+    entries = []
+    if ls_res and ls_res.returncode == 0:
+        for line in ls_res.stdout.splitlines():
+            name = Path(line.strip()).name
+            if name.endswith(".md") and not name.startswith("."):
+                entries.append(name)
+    if cl_text is None and not entries:
+        return []
+    return check_changelog_text(cl_text, sorted(entries), action)
+
+
+def check_changelog(root, action, target_ref=None):
+    resolved_ref = resolve_git_ref(root, target_ref)
+    if resolved_ref:
+        return check_changelog_ref(root, resolved_ref, action)
+
+    changelog = root / "CHANGELOG.md"
+    unreleased = root / "changelog" / "unreleased"
+    if not changelog.exists() and not unreleased.is_dir():
+        return []
+
+    pending = []
+    if unreleased.is_dir():
+        pending = sorted(
+            p.name
+            for p in unreleased.iterdir()
+            if p.is_file() and p.name.endswith(".md") and not p.name.startswith(".")
+        )
+    cl_text = changelog.read_text(encoding="utf-8", errors="replace") if changelog.is_file() else None
+    return check_changelog_text(cl_text, pending, action)
 
 
 def block(action, problems):
@@ -211,15 +275,16 @@ def main():
     if not command:
         sys.exit(0)
 
-    action = detect_gh_pr_action(command)
-    if not action:
+    detected = detect_gh_pr_action(command)
+    if not detected:
         sys.exit(0)
+    action, target_ref = detected
 
     root = repo_root(resolve_start_dir(command, tool_input, payload))
     if not root:
         sys.exit(0)
 
-    problems = check_changelog(root, action)
+    problems = check_changelog(root, action, target_ref)
     if problems:
         block(action, problems)
 
