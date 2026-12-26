@@ -104,6 +104,24 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run_hook("gh pr merge 12 --squash", repo)
     check("gh pr merge blocks conflict markers in CHANGELOG.md", r.returncode == 2 and "conflict" in r.stderr, r.stderr)
 
+    # Running from a clean main checkout while targeting an uncompiled branch ref still blocks.
+    cl.write_text("# Changelog\n\n## 2026\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True)
+    subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "clean main"], check=True)
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "-b", "feature/uncompiled"], check=True)
+    (unreleased / "2026-12-25-99-uncompiled.md").write_text("# Uncompiled\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "uncompiled entry"], check=True)
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "-"], check=True)
+
+    r = run_hook("gh pr create --head feature/uncompiled --title demo --body body", repo)
+    check("gh pr create --head <uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
+
+    r = run_hook("gh pr merge feature/uncompiled --squash", repo)
+    check("gh pr merge <uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
+
 if failures:
     print(f"\n{failures} test(s) failed", file=sys.stderr)
     sys.exit(1)
