@@ -1,0 +1,32 @@
+name: Changelog entry
+
+# Validates the changelog entries a PR to main carries against the strict
+# format in the changelog skill (morgan-wilkinson-ai-skills). Installed from
+# skills/changelog/changelog-entry.yml; .github/scripts/changelog.py is a
+# vendored copy of skills/changelog/changelog.py.
+# Escape hatch: the `skip-changelog` label.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-changelog') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check changelog entries
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 .github/scripts/changelog.py check --mode shipped --base "origin/$BASE_REF" --branch "$HEAD_REF" --pr "$PR_NUMBER"
