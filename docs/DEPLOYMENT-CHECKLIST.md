@@ -22,7 +22,7 @@ Merging to `main` is the release: new sessions load the plugin at the latest com
 5. In a new session, verify:
    - A working Python 3 interpreter resolves — `python3 --version`, `python --version`, or `py -3 --version` (the hook launcher `hooks/run-py.sh` probes all three; watch for the Microsoft Store `python3` stub, which fails).
    - `devin plugins info morgan-wilkinson-skills` lists the `adopt-standards`, `changelog`, `ui-ux`, `worktree`, and `worktree-cleanup` skills, the `coding-behavior` rule, and the hooks.
-   - `/hooks` shows the `UserPromptSubmit` and `PreToolUse` approval-gate hooks, and the worktrees hook on all six events (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop`, `SessionEnd`).
+   - `/hooks` shows the `UserPromptSubmit` and `PreToolUse` approval-gate hooks, the `PreToolUse` changelog-gate hook, and the worktrees hook on all six events (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop`, `SessionEnd`).
    - Asking the agent to run `git push origin main --dry-run` without an affirmative reply in the same message is blocked by the approval gate, while `git push origin <feature-branch> --dry-run` goes through unblocked.
    - In a scratch repo, `wt new <issue> <slug>` creates a sibling `<repo>-wt/<issue>-<slug>` worktree locked `devin:<session-id>` (check `git worktree list --porcelain`).
    - Attempting a commit or file edit in that repo's main checkout is blocked by the worktree guard, while the same operation inside the worktree goes through.
