@@ -12,6 +12,7 @@ A [Devin](https://devin.ai) plugin that ships personal rules and skills to every
 | `AGENTS.md` | Always-on rule | Injected into the context of every session |
 | `rules/coding-behavior.md` | Triggered rule (`model_decision`) | Loaded when the agent decides it is relevant |
 | `skills/ui-ux/` | Skill | Available as `/morgan-wilkinson-skills:ui-ux`; invoked for UI work |
+| `skills/game-project-plan/` | Skill | Available as `/morgan-wilkinson-skills:game-project-plan`; turns a game idea into a theory-grounded Game Project Plan (vision, loops, characters/scenes, acquisition, retention, platform-specific native features, production roadmap, optional technical plan) |
 | `skills/adopt-standards/` | Skill | Available as `/morgan-wilkinson-skills:adopt-standards`; one-time migration of an existing repo to the branch workflow (`dev` as testing branch) and changelog |
 | `skills/changelog/` | Skill | Available as `/morgan-wilkinson-skills:changelog`; changelog templates, entry, pre-flight, and compile procedures |
 | `skills/worktree/` | Skill | Available as `/morgan-wilkinson-skills:worktree`; `wt.py` — session worktree lifecycle (`wt new`, `wt merge-dev`, `wt done`, `wt status`) |
