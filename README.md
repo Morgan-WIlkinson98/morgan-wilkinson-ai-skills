@@ -14,7 +14,7 @@ A [Devin](https://devin.ai) plugin that ships personal rules and skills to every
 | `skills/ui-ux/` | Skill | Available as `/morgan-wilkinson-skills:ui-ux`; invoked for UI work |
 | `skills/game-project-plan/` | Skill | Available as `/morgan-wilkinson-skills:game-project-plan`; turns a game idea into a theory-grounded Game Project Plan (vision, loops, characters/scenes, acquisition, retention, platform-specific native features, production roadmap, optional technical plan) |
 | `skills/adopt-standards/` | Skill | Available as `/morgan-wilkinson-skills:adopt-standards`; one-time migration of an existing repo to the branch workflow (`dev` as testing branch) and changelog |
-| `skills/changelog/` | Skill | Available as `/morgan-wilkinson-skills:changelog`; changelog templates, entry, pre-flight, and compile procedures |
+| `skills/changelog/` | Skill | Available as `/morgan-wilkinson-skills:changelog`; changelog templates, strict entry format, pre-flight, compile procedures, `changelog.py` (entry check + PR body renderer), and the per-repo CI workflow template |
 | `skills/worktree/` | Skill | Available as `/morgan-wilkinson-skills:worktree`; `wt.py` — session worktree lifecycle (`wt new`, `wt merge-dev`, `wt done`, `wt status`) |
 | `skills/worktree-cleanup/` | Skill | Available as `/morgan-wilkinson-skills:worktree-cleanup`; sweeps leftover worktrees under `~/Development` with evidence-cited verdicts |
 | `skills/video-shorts/` | Skill | Available as `/morgan-wilkinson-skills:video-shorts`; random scripted prompt generator for AI-generated short-form video — four series formats with big scenario banks, emitting AI-Hub-ready Episode scene specs and Video-mode briefs (`roll.py` does the random draw) |
