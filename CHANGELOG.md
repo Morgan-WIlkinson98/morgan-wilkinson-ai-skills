@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Feature
 - **Issue:** [#58](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/58)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#59](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/59) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/59/files)
 
 **What changed:** The changelog skill now defines a strict, machine-checkable entry format (file name, field lines, ordered sections including a required How to test), identifies a branch's own entries by what it added since the merge base with main, and ships `changelog.py` to check entries and render every PR body to main from them, plus a CI workflow template that repos install through adopt-standards.
 
