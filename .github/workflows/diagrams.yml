@@ -5,7 +5,7 @@ on:
     paths:
       - 'docs/diagrams/**'
   push:
-    branches: [main, dev]
+    branches: [main]
     paths:
       - 'docs/diagrams/**'
   workflow_dispatch:

@@ -60,16 +60,20 @@ gate.
 
 - `dev` deploys to `staging.morganwilkinson.com` — the only place
   Access-gated features (`/apps`, `/admin`) can be tested before
-  production. Staging is fully isolated from prod (`*_STAGING` KV
+  production. The deploy is always a local `wrangler pages deploy`
+  (the repo's docs/DEPLOYMENT-CHECKLIST.md §1) — GitHub Actions is
+  `main`-only and never deploys `dev`. Staging is fully isolated from prod (`*_STAGING` KV
   namespaces, `*-staging` R2 buckets, `mw-novels-staging` Firestore
   project); `python3 tools/seed-staging.py` refreshes the data subset,
   `python3 tools/staging-isolation-check.py` verifies no binding
   drifted back onto prod. Visitor view (maintenance pages, no admin
   bypass): sign in at staging with `morganwilkinson0+visitor@gmail.com`
   — a real non-admin Access identity.
-- Every push to any branch auto-deploys a preview at
-  `<branch-alias>.morganwilkinson-staging.pages.dev`; the deploy
-  workflow auto-appends a `**Latest deploy:**` marker line.
+- Branch previews deploy locally to
+  `<branch-alias>.morganwilkinson-staging.pages.dev` via the
+  DEPLOYMENT-CHECKLIST.md §1 wrangler recipe — pushes no longer
+  auto-deploy. A manually dispatched `deploy.yml` run on the branch
+  still posts/syncs the `**Latest deploy:**` marker line.
 - Every PR must include a `## Preview` section with **both** links: the
   branch preview alias and `https://staging.morganwilkinson.com`
   (deep-linked to the affected path) for authenticated testing.

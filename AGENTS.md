@@ -181,6 +181,12 @@ Feature branches ship to `main` through a PR. `dev` is a testing branch only.
   then `git push -u origin dev`.
 - `dev` is never merged into `main`, and nothing branches from it. Never
   reset, rebuild, or force-push `dev` unless the user explicitly tells you to.
+- **GitHub Actions is `main`-only.** Workflows trigger on `main` pushes
+  and pull requests — never on `dev`, `beta`, or `feature/*` pushes.
+  Betas, previews, and staging deploys are always built/deployed
+  locally (each repo's `docs/DEPLOYMENT-CHECKLIST.md` carries the
+  recipe). Never add or keep a dev-trigger; a `workflow_dispatch`
+  escape hatch is allowed.
 - **Shipping to `main` is automatic too.** Once a feature branch is merged
   into `dev`, ship it in the same turn (the `changelog` skill, section 6):
   compile the changelog on the feature branch, push the branch, and open the
