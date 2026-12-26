@@ -119,6 +119,12 @@ with tempfile.TemporaryDirectory() as tmp:
     r = run_hook("gh pr create --head feature/uncompiled --title demo --body body", repo)
     check("gh pr create --head <uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
 
+    r = run_hook("gh pr create -Hfeature/uncompiled --title demo --body body", repo)
+    check("gh pr create -H<uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
+
+    r = run_hook("gh pr merge -A dev@example.com feature/uncompiled --squash", repo)
+    check("gh pr merge -A <email> <uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
+
     r = run_hook("gh pr merge feature/uncompiled --squash", repo)
     check("gh pr merge <uncompiled-branch> from clean main blocks", r.returncode == 2 and "2026-12-25-99-uncompiled.md" in r.stderr, r.stderr)
 

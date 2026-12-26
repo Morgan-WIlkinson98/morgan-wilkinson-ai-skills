@@ -30,7 +30,7 @@ CD_PREFIX = re.compile(r"^\s*cd\s+(\"([^\"]+)\"|'([^']+)'|(\S+))\s*&&")
 CONFLICT_MARKER = re.compile(r"^(?:<{7}|={7}|>{7})(?:\s|$)")
 PR_PLACEHOLDER = re.compile(r"\[#<n>\]|/pull/<n>\b")
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-MERGE_VALUE_FLAGS = {"-R", "--repo", "-t", "--subject", "-b", "--body", "-F", "--body-file", "--match-head-commit", "--author-email"}
+MERGE_VALUE_FLAGS = {"-A", "-R", "--repo", "-t", "--subject", "-b", "--body", "-F", "--body-file", "--match-head-commit", "--author-email"}
 
 
 def split_segments(command):
@@ -118,12 +118,16 @@ def detect_gh_pr_action(command):
                     continue
                 if t.startswith("--base="):
                     base = t.split("=", 1)[1]
+                elif t.startswith("-B") and len(t) > 2:
+                    base = t[2:]
                 elif t in ("-H", "--head") and i + 1 < len(rest):
                     head = rest[i + 1]
                     i += 2
                     continue
                 elif t.startswith("--head="):
                     head = t.split("=", 1)[1]
+                elif t.startswith("-H") and len(t) > 2:
+                    head = t[2:]
                 i += 1
             if base is not None and base not in MAIN_BRANCHES:
                 continue
