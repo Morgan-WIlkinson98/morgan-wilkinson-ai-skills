@@ -12,7 +12,7 @@ Changes merged to `main`, newest first. Changes still in progress are in
 - **Status:** Approved
 - **Type:** Fix
 - **Issue:** [#56](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/issues/56)
-- **Pull request:** [#<n>](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/<n>/files)
+- **Pull request:** [#57](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/57) · [Files changed](https://github.com/Morgan-WIlkinson98/morgan-wilkinson-ai-skills/pull/57/files)
 
 **What changed:** Added a `PreToolUse` `changelog-gate` hook (`hooks/changelog-gate.py`) and `validate.mjs` checks that block PRs to `main` carrying uncompiled `changelog/unreleased/*.md` entries, merge-conflict markers, or unresolved `#<n>` placeholders; updated `wt done --sync-dev` to accept `[gone]` upstreams after GitHub auto-deletes a merged branch; and updated the ship procedure (`skills/changelog/SKILL.md` and `AGENTS.md`) to run `wt merge-dev` right after compiling and filling in the PR number so `dev` drops Pending files before merge.
 
