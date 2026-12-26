@@ -210,6 +210,34 @@ try:
         run("git", "show-ref", "--verify", "--quiet", "refs/heads/feature/13-sync", cwd=REPO).returncode != 0,
     )
 
+    # --sync-dev after GitHub auto-deletes the merged remote branch ([gone] upstream).
+    p = wt("new", "15", "gone-sync")
+    wt15 = WT_BASE / "15-gone-sync"
+    commit(wt15, "g.txt", "x\n", "gone sync commit")
+    g("push", "-u", "origin", "feature/15-gone-sync", cwd=wt15)
+    g("branch", "-D", "feature/15-gone-sync", cwd=ORIGIN)
+    commit(REPO, "main2.txt", "shipped\n", "squashed PR merge 2")
+    g("push", "origin", "main", cwd=REPO)
+    p = wt("done", "--path", str(wt15), "--sync-dev", "--delete-branch")
+    expect_rc("wt done --sync-dev accepts [gone] upstream after PR branch deletion", p, 0)
+    expect(
+        "gone-sync branch deleted",
+        run("git", "show-ref", "--verify", "--quiet", "refs/heads/feature/15-gone-sync", cwd=REPO).returncode != 0,
+    )
+
+    # --sync-dev still refuses when local unpushed commits sit ahead of a deleted remote branch.
+    p = wt("new", "16", "gone-unpushed")
+    wt16 = WT_BASE / "16-gone-unpushed"
+    commit(wt16, "g16.txt", "x\n", "pushed commit")
+    g("push", "-u", "origin", "feature/16-gone-unpushed", cwd=wt16)
+    commit(wt16, "g16-local.txt", "y\n", "unpushed local commit")
+    g("branch", "-D", "feature/16-gone-unpushed", cwd=ORIGIN)
+    p = wt("done", "--path", str(wt16), "--sync-dev", "--delete-branch")
+    expect_rc("wt done --sync-dev refuses unpushed local commits on [gone] upstream", p, 1)
+    head16 = g("rev-parse", "HEAD", cwd=wt16).stdout.strip()
+    p = wt("done", "--path", str(wt16), "--delete-branch", "--allow-unpushed-pr-head", head16)
+    expect_rc("wt done cleanup for 16-gone-unpushed", p, 0)
+
     # wt10's tip was never pushed (conflict aborted the merge): simulate a
     # verified PR head to allow removal.
     head10 = g("rev-parse", "HEAD", cwd=wt10).stdout.strip()

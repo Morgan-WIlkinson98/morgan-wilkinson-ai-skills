@@ -293,7 +293,13 @@ and the body of every PR to `main` is rendered from them by
   **Pending**, in the same branch as the change.
 - Entries stay Pending on feature branches and `dev`. They are compiled to
   **Approved** on the branch being shipped (feature or release) just before
-  its PR to `main`, and reach `main` only when that PR is merged.
+  its PR to `main`, and reach `main` only when that PR is merged. Right after
+  opening the PR and replacing the `#<n>` placeholder, run `wt merge-dev` so
+  `dev` drops the Pending file immediately (preventing orphans if the PR is
+  merged from GitHub/mobile without returning to the session). The plugin's
+  `changelog-gate` `PreToolUse` hook enforces this by blocking `gh pr create`
+  (to `main`) and `gh pr merge` when uncompiled entries, conflict markers, or
+  unresolved `#<n>` placeholders remain.
 
 ## Merging — post-merge checklist
 

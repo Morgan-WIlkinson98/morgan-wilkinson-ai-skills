@@ -167,14 +167,13 @@ The heading date is the entry's file-name date. The PR is the one that carried t
 4. Process the entry files on this branch in ascending file-name order. Insert each one at the top of the current year section in the compiled format, so the newest entry ends up first, with `<n>` as the placeholder PR number.
 5. Delete each compiled entry file; keep `changelog/unreleased/.gitkeep`.
 6. Commit: `docs(changelog): compile <feature-name | release yyyy-mm-dd>`.
-7. Push the branch and open the PR to `main` — no approval needed; branch pushes and PR creation are pipeline steps (AGENTS.md, "Pull requests"). Show the user the compiled diff (and, for a release, the list of features it carries) and report the PR link. The description follows the PR rules in AGENTS.md; a release PR inlines the full compiled text of every entry it ships (the compiled format from section 5 minus the Status line) — linking to CHANGELOG.md or to the entry files is not a substitute. The same applies to any release surface: GitHub Release notes, tag messages.
-8. After the PR is opened, replace the placeholder PR number in the compiled links in a follow-up commit on the same branch.
-9. The user merges the PR (or explicitly tells you to). If another PR to `main` merged first, `CHANGELOG.md` will conflict: merge `origin/main` into the branch, keep both entries with the newest first, and push.
+7. Push the branch and open the PR to `main` — no approval needed; branch pushes and PR creation are pipeline steps (AGENTS.md, "Pull requests"). The `changelog-gate` `PreToolUse` hook enforces this by blocking `gh pr create` (targeting `main`) and `gh pr merge` whenever any `.md` file remains in `changelog/unreleased/` or `CHANGELOG.md` has merge-conflict markers (and blocks `gh pr merge` if `#<n>` placeholders remain). Show the user the compiled diff (and, for a release, the list of features it carries) and report the PR link. The description follows the PR rules in AGENTS.md; a release PR inlines the full compiled text of every entry it ships (the compiled format from section 5 minus the Status line) — linking to CHANGELOG.md or to the entry files is not a substitute. The same applies to any release surface: GitHub Release notes, tag messages.
+8. After the PR is opened, replace the placeholder PR number in the compiled links in a follow-up commit on the same branch, push the branch, and immediately run `wt merge-dev` in the worktree. Merging the compiled branch into `dev` right away removes the Pending file from `dev` *before* the PR is merged — so even if the user merges from GitHub/mobile without returning to the session, no orphaned entry is left behind on `dev`. If `wt merge-dev` conflicts on `CHANGELOG.md` because another open PR already compiled at the top of `dev`, leave `dev` untouched until one PR merges to `main`, then resolve `CHANGELOG.md` against `origin/main` (step 9) and re-run `wt merge-dev`.
+9. The user merges the PR (or explicitly tells you to). If another PR to `main` merged first, `CHANGELOG.md` will conflict: merge `origin/main` into the branch, keep both entries with the newest first, push, and re-run `wt merge-dev`.
 
 **After the PR is merged — sync `dev` and retire the worktree**
 
-1. `git fetch --all --prune`.
-2. Run, from a `workdir` **outside** the worktree (the repo's main checkout or `~` — the worktree is being deleted under you):
+1. Run, from a `workdir` **outside** the worktree (the repo's main checkout or `~` — the worktree is being deleted under you; `wt done` runs `git fetch --all --prune` itself after verifying `HEAD` was pushed to `@{upstream}`):
    ```
    python3 "$WT" done --path <worktree> --sync-dev --delete-branch
    (`python` or `py -3` where `python3` isn't usable — or `sh

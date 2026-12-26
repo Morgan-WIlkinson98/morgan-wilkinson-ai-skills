@@ -24,6 +24,9 @@ jobs:
       - name: Test worktrees hook
         run: python3 scripts/test-worktrees-hook.py
 
+      - name: Test changelog-gate hook
+        run: python3 scripts/test-changelog-gate.py
+
       - name: Test wt script
         run: python3 scripts/test-wt.py
 
