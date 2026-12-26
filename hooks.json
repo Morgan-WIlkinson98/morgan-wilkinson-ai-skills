@@ -41,6 +41,16 @@
           "timeout": 3
         }
       ]
+    },
+    {
+      "matcher": "^exec$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "sh \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/run-py.sh\" \"${DEVIN_PLUGIN_ROOT:-$PLUGIN_ROOT}/hooks/changelog-gate.py\"",
+          "timeout": 3
+        }
+      ]
     }
   ],
   "PostToolUse": [

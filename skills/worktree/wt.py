@@ -255,7 +255,12 @@ def cmd_done(args):
     require_clean(wt)
     head = git(wt, "rev-parse", "HEAD").stdout.strip()
     if not git(wt, "branch", "-r", "--contains", head, ok=(0, 1)).stdout.strip():
-        if args.allow_unpushed_pr_head != head:
+        track = (
+            git(wt, "for-each-ref", "--format=%(upstream:track)", f"refs/heads/{branch}", ok=(0, 1)).stdout.strip()
+            if branch
+            else ""
+        )
+        if args.allow_unpushed_pr_head != head and not (args.sync_dev and track == "[gone]"):
             raise WtError(
                 f"HEAD {head[:12]} is not on any remote ref. If it is the head of an open or "
                 f"merged PR, verify with gh and re-run with --allow-unpushed-pr-head {head}"
